@@ -1,0 +1,407 @@
+#include "bsp.h"
+
+#define KEY_TICKS_SHORT    4    // 40ms 消抖
+#define KEY_TICKS_LONG_P   150//250  // 2.5s 电源键长按
+#define KEY_TICKS_LONG_M   100//200  // 2s 模式/下键长按
+
+
+
+uint8_t key_worked_f;
+uint8_t key_long_f;
+uint16_t key_data;
+uint16_t key_time;
+
+
+
+void Process_Short_Key(uint16_t key) ;
+void Process_Short_Key(uint16_t key);
+void Process_Long_Key(uint16_t key);
+
+
+void Handle_Value_Adjustment(uint8_t is_up);
+
+#if 0
+
+void Key_Scan(void)
+{
+    uint16_t key_i = 0;
+    
+    // 物理层扫描
+    if      (KEY10_PIN) key_i = _POWER_KEY_DOWN;
+    else if (KEY9_PIN)  key_i = _MODE_KEY_DOWN;
+    else if (KEY8_PIN)  key_i = _UP_KEY_DOWN;
+    else if (KEY7_PIN)  key_i = _DOWN_KEY_DOWN;
+
+    // 状态机处理
+    if (key_i == 0) { // 松手或无按键
+        if (!key_long_f && key_time >= KEY_TICKS_SHORT) {
+            // --- 执行短按逻辑 ---
+            Process_Short_Key(key_data);
+        }
+        key_time = 0;
+        key_data = 0;
+        key_long_f = 0;
+    } 
+    else if (key_i != key_data) { // 切换按键
+        key_data = key_i;
+        key_time = 0;
+        key_long_f = 0;
+    } 
+    else { // 持续按下
+        if (key_time < 0xFFF) key_time++;
+        
+        // --- 执行长按逻辑 ---
+        Process_Long_Key(key_data);
+    }
+}
+
+
+// 长按处理子函数
+void Process_Long_Key(uint16_t key) {
+   // if (key_long_f) return; // 已处理过长按则退出
+
+    switch (key) {
+        case _POWER_KEY_DOWN:
+            if (key_time >= KEY_TICKS_LONG_P) {
+                //key_long_f = 1;
+                if (gpro_t.g_power_flag && !gpro_t.connecting_wifi_flag) {
+                    gpro_t.connecting_wifi_flag = 1;
+					link_net_step=0;
+				   
+					wifi_first_connectoed_cloud_f =0;
+                    key_net_config_time = 0;
+					        SendData_Set_Command(0x06,0x01);//Beep(BEEP_ONCE);
+                }
+            }
+            break;
+
+        case _MODE_KEY_DOWN://LONG KEY MODE ID 
+            if (key_time >= KEY_TICKS_LONG_M) {
+                //key_long_f = 1;
+                if (gpro_t.g_power_flag && !fan_warning_f) {
+                    gpro_t.seting_timer_flag = 1;
+                   
+                    time_set_hours_counter =0;
+                    SendData_Set_Command(0x06,0x01) ; //Beep(BEEP_ONCE);
+                }
+            }
+            break;
+
+      
+    }
+}
+
+// 短按处理子函数
+void Process_Short_Key(uint16_t key) 
+{
+    if (key == _POWER_KEY_DOWN  && !KEY10_PIN) {
+        if (gpro_t.g_power_flag) System_Status_PowerOff();
+        else System_Status_PowerOn();
+        return;
+    }
+
+    // 仅在开机且无负载故障时允许操作
+    if (!gpro_t.g_power_flag || fan_warning_f) return;
+
+    switch (key) {
+        case _MODE_KEY_DOWN:
+			if(gpro_t.seting_timer_flag == 1){
+
+		    }
+			else{
+		      
+	            gpro_t.seting_timer_flag = 0;
+	            disp_set_hours_time_f = 1;
+	          
+				
+				time_set_hours_counter =0;
+			}
+             SendData_Set_Command(0x06,0x01) ;//Beep(BEEP_ONCE);
+            break;
+
+        case _UP_KEY_DOWN:
+		
+            Handle_Value_Adjustment(1);
+            SendData_Set_Command(0x06,0x01); //Beep(BEEP_ONCE);
+            break;
+
+        case _DOWN_KEY_DOWN:
+            Handle_Value_Adjustment(0);
+            SendData_Set_Command(0x06,0x01);//Beep(BEEP_ONCE);
+            break;
+    }
+}
+
+#endif 
+/**
+  * @brief  数值调节处理函数
+  * @param  is_up: 1 为增加(UP), 0 为减少(DOWN)
+  */
+void Handle_Value_Adjustment(uint8_t is_up) 
+{
+
+
+    // 情况 A: 正在设置时间 (定时小时)
+    if (gpro_t.seting_timer_flag)  //设置 :定时时间值
+    {
+        if (is_up) {
+            if (setting_timing_hour < 24) setting_timing_hour++;
+        } else {
+            setting_timing_hour--;
+			if(setting_timing_hour < 0 )  setting_timing_hour=0;
+        }
+        
+        // 逻辑关联：如果定时不为0，开启定时标志
+        // AI_led_open_f = (setting_timing_hour > 0) ? 1 : 0;
+        
+        // 只要动了时间，秒和分计数值都要清零重新开始
+     
+      
+   
+		key_be_pressed_f =1;
+		
+	
+    } 
+    else{  // 情况 B: 正在设置温度
+		
+        if (is_up) {
+           if (gpro_t.setting_temperature_value < 40) gpro_t.setting_temperature_value++;
+        } else {
+            if (gpro_t.setting_temperature_value > 20) gpro_t.setting_temperature_value--;
+        }
+		disp_set_hours_time_f = 0;
+	
+		gpro_t.first_temp_compare_f = 0; 
+	
+	
+		key_be_pressed_f =0;
+		key_input_temp_f= 1;
+
+
+		
+       TM1639_Display_Temperature(gpro_t.setting_temperature_value);
+	  // direct_compare_set_temp_value();
+    }
+}
+
+
+/**
+  * @brief  系统状态初始化（开机）
+  * @note   设定系统启动时的默认工作参数
+  */
+void System_Status_PowerOn(void) 
+{
+    // 1. 开启核心工作标志位
+    gpro_t.g_power_flag = 1; 
+
+
+	
+
+    if(wifi_app_timer_power_on_f==0){ //手机定时开机
+	    gpro_t.g_power_flag = 1;            // 总输出使能
+	    gpro_t.g_dry_flag = 1;        // 默认开启加热
+	    gpro_t.g_mouse_flag = 1;     // 默认开启超声波
+	    gpro_t.g_plasma_flag = 1;          // 默认开启等离子
+	   // power_on_peripheral_handler();
+    }
+	
+    fan_open_f = 1;             // 默认开启风扇
+   
+  
+    fan_speed_level =100;       // 默认风扇最大风速 
+   
+	ptc_high_temperature_f =0;  //高温报警标志位,清零
+	
+	
+	//wifi
+
+
+	
+    // 2. 设定启动默认参数
+    gpro_t.setting_temperature_value = 40;   // 默认设定温度 40°C
+    setting_timing_hour = 0;    // 默认不设置定时（常开模式）
+  
+
+    // 3. 状态显示切换
+    gpro_t.seting_timer_flag = 0;
+ 
+    disp_set_hours_time_f = 0;
+    
+    // 4. 重置计数器（确保从 0 开始计时）
+
+   
+  
+            
+    works_interval_f = 0 ; // device_rest_f = 0;          // 退出休息模式
+
+	gpro_t.connecting_wifi_flag =0;
+    
+    // 5. 清除异常标志
+    fan_warning_f = 0;          // 清除负载异常
+
+    
+    // 6. 执行开机提示音
+   
+    SendData_Set_Command(0x06,0x01) ;//Beep(BEEP_ONCE);
+    power_on_led_open_handler();
+	
+	
+
+}
+/**
+  * @brief  系统状态复位（关机/重置）
+  * @note   将所有业务逻辑标志位恢复至初始关闭状态
+  */
+void System_Status_PowerOff(void) 
+{
+    // 1. 关闭所有输出负载标志
+    
+    gpro_t.g_power_flag = 0;
+	wifi_app_timer_power_on_f =0; //smart app power on by timer timing clear .
+   
+	gpro_t.first_temp_compare_f=0;
+    gpro_t.g_mouse_flag = 0;
+   
+    gpro_t.g_plasma_flag = 0;
+    fan_open_f = 0;
+	gpro_t.connecting_wifi_flag =0;
+
+
+	 gpro_t.g_dry_flag = 0;        // 默认--from smart phone define.
+	 gpro_t.g_mouse_flag = 0;     // 默
+	 gpro_t.g_plasma_flag = 0;          // 默
+ 
+    // 2. 重置所有功能模式标志
+
+    gpro_t.seting_timer_flag = 0;
+ 
+
+	works_interval_f =0;
+
+
+	
+	//wifi
+
+
+	ptc_high_temperature_f =0;
+	
+    
+    // 3. 重置所有时间/计数器
+
+   
+
+
+
+    
+    
+    // 4. 特殊逻辑处理
+    fan_warning_f = 0;
+	//power_off_peripheral_handler();
+
+    
+    // 5. 提示音
+    SendData_Set_Command(0x06,0x01) ;//Beep(BEEP_ONCE);
+	all_led_off();
+    TM1639_Display_ON_OFF(0);
+}
+
+/**
+* @brief  : 
+* @note    
+* @param   None
+* @retval  None
+*/
+void key_power_short_handler(void)
+{
+
+	if (gpro_t.g_power_flag) System_Status_PowerOff();
+    else System_Status_PowerOn();
+
+}
+
+/**
+* @brief  : 
+* @note    
+* @param   None
+* @retval  None
+*/
+void key_mode_short_handler(void)
+{
+	if(gpro_t.seting_timer_flag == 1){
+
+	}
+	else{
+		      
+	    gpro_t.seting_timer_flag = 0;
+	    disp_set_hours_time_f = 1;
+	  
+		
+		
+	}
+    SendData_Set_Command(0x06,0x01);//Beep(BEEP_ONCE);
+
+}
+
+/**
+* @brief  : 
+* @note    
+* @param   None
+* @retval  None
+*/
+void key_mode_long_handler(void)
+{
+	//key_long_f = 1;
+    if (gpro_t.g_power_flag && !fan_warning_f) {
+        gpro_t.seting_timer_flag = 1;
+       
+     
+        SendData_Set_Command(0x06,0x01) ; //Beep(BEEP_ONCE);
+    }
+
+}
+
+/**
+* @brief  : 
+* @note    
+* @param   None
+* @retval  None
+*/
+void key_up_short_handler(void)
+{
+     SendData_Set_Command(0x06,0x01); 
+	 Handle_Value_Adjustment(1);
+    //Beep(BEEP_ONCE);  
+
+}
+
+/**
+* @brief  : 
+* @note    
+* @param   None
+* @retval  None
+*/
+void key_down_short_handler(void)
+{
+  SendData_Set_Command(0x06,0x01); //Beep(BEEP_ONCE);
+  Handle_Value_Adjustment(0);
+  
+
+}
+
+/**
+* @brief  : 
+* @note    
+* @param   None
+* @retval  None
+*/
+void key_down_long_handler(void)
+{
+	
+	
+
+
+}
+
+
+
+
