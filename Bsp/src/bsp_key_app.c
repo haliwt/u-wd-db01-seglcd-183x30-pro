@@ -25,6 +25,10 @@ typedef struct {
     void (*onPress)(void);
 } KeyHandler;
 
+
+static void disp_set_timer_timing_value_fun(void) ;
+
+
 /*********************************************************************************
  * 
  * Function Name:void mouse_on_off_handler(void)
@@ -43,12 +47,12 @@ void set_temperature_value(int8_t delta)
     gpro_t.set_temperature_decade_value =  gpro_t.set_up_temperature_value / 10;
     gpro_t.set_temperature_unit_value   =  gpro_t.set_up_temperature_value % 10;
 
-    gpro_t.set_temperature_special_flag = 1;
+    
     gpro_t.gTimer_key_temp_timing       = 0;
     gpro_t.g_manual_shutoff_dry_flag   = 0;
    
     gpro_t.direct_compare_temp_flag= true;
-	
+	gpro_t.set_temperature_special_flag = 1;
 
   
 }
@@ -200,7 +204,7 @@ void mouse_key_handler(void)
             SendData_Set_Command(0X04, 0x01);
             tx_thread_sleep(2);
             gpro_t.g_mouse_flag = 1;
-            LED_MOUSE_ON();
+           // LED_MOUSE_ON();
            // gpro_t.send_ack_cmd = check_ack_mouse_on;  // 假设有对应的反馈类型
            
 
@@ -209,7 +213,7 @@ void mouse_key_handler(void)
             SendData_Set_Command(0x04, 0x00);
             tx_thread_sleep(2);
             gpro_t.g_mouse_flag = 0;
-            LED_MOUSE_OFF();
+           // LED_MOUSE_OFF();
           //  gpro_t.send_ack_cmd = check_ack_mouse_off;  // 假设有对应的反馈类型
            
         }
@@ -361,7 +365,7 @@ void direct_temperature_compraison_handler(void)
 	*Return Ref:NO
 	*
 ******************************************************************************/
-void mode_key_short_fun(void)
+void mode_key_short_handler(void)
 {
 
      switch(gpro_t.ui_time_mode){
@@ -417,7 +421,102 @@ void mode_key_short_fun(void)
 *	返 回 值: 按键代码
 *********************************************************************************************************
 */
+void mode_key_long_handler(void)
+{
+   
+       //run_t.gAI = 0;
+	   gpro_t.g_ai_flag = false;
+       display_ai_icon(gpro_t.g_ai_flag) ;
+
+	   gpro_t.gTimer_disp_mode_switch=0;
+       gpro_t.key_model_short_flag = 0;
+       gpro_t.ui_time_mode = TIME_MODE_TIMER;
+	   
+       gpro_t.gTimer_disp_temp_humi_value=0;
+      // gpro_t.ui_time_mode = setup_timer;
+       gpro_t.set_timer_f = 1;
+       run_t.gTimer_key_timing=0;
+       gpro_t.gTimer_disp_temp_humi_value=0;
+
+}
 
 
+/**
+* @brief 
+* @note
+* @param
+* @return
+*/
+
+static void disp_set_timer_timing_value_fun(void) 
+{
+    static uint8_t tim_bit_1_hours, tim_bit_2_hours,tim_bit_1_minutes,tim_bit_2_minutes;
+
+    uint8_t mask;
+
+
+    if(run_t.gTimer_key_timing < 4) {
+        tim_bit_2_hours = run_t.timer_time_hours / 10;
+        tim_bit_1_hours = run_t.timer_time_hours % 10;
+
+		tim_bit_2_minutes = run_t.timer_time_minutes /10;
+        tim_bit_1_minutes = run_t.timer_time_minutes % 10;
+
+        lcd_t.number5_low =  tim_bit_2_hours;
+		lcd_t.number5_high = tim_bit_2_hours;
+        lcd_t.number6_low =  tim_bit_1_hours;
+		lcd_t.number6_high = tim_bit_1_hours;
+		
+        lcd_t.number7_low = tim_bit_2_minutes ;
+		lcd_t.number7_high = tim_bit_2_minutes;
+        lcd_t.number8_low = tim_bit_1_minutes ;
+		lcd_t.number8_high= tim_bit_1_minutes;
+
+        //mask = blink_on ? 0xFF : 0x0F; // 闪烁掩码
+        //display_digits(mask, 1);
+	
+
+    } 
+	else{
+        
+        run_t.gTimer_seconds_counter = 0;
+
+        if (run_t.timer_time_hours != 0 && gpro_t.add_dec_key_be_pressed == 1){
+            run_t.timer_set_success_flag = timing_success;
+            run_t.time_setting_mode = timer_time;
+            run_t.gAI = 0;
+			gpro_t.add_dec_key_be_pressed++;
+			sendCmdNote_to_Data(0x2B,0x01);
+            //tx_thread_sleep(2);
+            
+
+        }
+		else  if (run_t.timer_time_hours == 0 && gpro_t.add_dec_key_be_pressed == 1){
+            run_t.timer_set_success_flag = timing_not_definition;
+            run_t.time_setting_mode = works_time;
+	        run_t.timer_time_minutes =0;
+            run_t.gAI = 1;
+		    gpro_t.add_dec_key_be_pressed++;
+			sendCmdNote_to_Data(0x2B,0);
+            //tx_thread_sleep(1);
+
+		}
+        else if( run_t.timer_set_success_flag == timing_not_definition){
+            run_t.gAI = 1;
+            run_t.time_setting_mode = works_time;
+		     sendCmdNote_to_Data(0x2B,0);
+             //tx_thread_sleep(1);
+
+			
+        }
+		else if( run_t.timer_set_success_flag == timing_success){
+			 run_t.gAI = 0;
+            run_t.time_setting_mode = timer_time;
+
+		}
+    }
+
+    TIM1723_Write_Cmd(LUM_VALUE);
+}
 
 

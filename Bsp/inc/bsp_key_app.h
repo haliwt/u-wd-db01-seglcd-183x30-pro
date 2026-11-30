@@ -5,7 +5,10 @@
 
 typedef enum {
     TIME_MODE_NORMAL = 0,   // 显示正常时间
-    TIME_MODE_TIMER  = 1    // 显示定时
+    TIME_MODE_TIMER  = 1,    // 显示定时
+    SETUP_TIMER,
+    AI_ITEM,
+    AI_NOT_ITEM
 } time_display_mode_t;
 
 
@@ -34,11 +37,11 @@ void process_keys(void) ;
 
 
 
-void mode_key_handler(void);
+void mode_key_short_handler(void);
 
-//void wifi_mode_key_handler(void);
 
-void handle_mode_key_long_press(void);
+
+void mode_key_long_handler(void);
 
 
 void power_key_handler(void) ;

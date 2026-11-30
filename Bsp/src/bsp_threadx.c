@@ -327,13 +327,7 @@ void tx_application_define(void *first_unused_memory)
 	        down_cnt_long_f =0;
 			down_cnt = 0;
 	}
-	else if(DRY_KEY_VALUE() == KEY_DOWN && gpro_t.g_power_flag == true){
-
-	    ptc_cnt ++;
-
-
-	}
-   
+	
 	
 	
 	
@@ -376,20 +370,22 @@ void tx_application_define(void *first_unused_memory)
 		} 
 		else if(flags & KEY_POWER_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){
 			    
-            
+               // 处理WiFi键
+		       SendData_Set_Command(0x05,0x01);
+	           tx_thread_sleep(2);
              
 		} 
 	    else if(flags & KEY_MODE_SHORT &&  ptc_high_temperature_f ==0 && fan_warning_f ==0){
              //key_mode_short_handler();
               SendData_Set_Command(0x06,0x01);
-		      tx_thread_sleep(1);
+		      tx_thread_sleep(2);
 	          mode_key_handler();
 		} 
 		else if(flags & KEY_MODE_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){
            
                SendData_Set_Command(0x06,0x01);//SendData_Set_Command(0x06,0x01);
-		       tx_thread_sleep(1);
-		 
+		       tx_thread_sleep(2);
+		       mode_key_long_handler();
 	
 		} 
 		else if(flags & KEY_UP_SHORT && ptc_high_temperature_f ==0 && fan_warning_f ==0){
@@ -399,7 +395,7 @@ void tx_application_define(void *first_unused_memory)
 		     key_add_fun();
 		}
 	    else if(flags & KEY_DOWN_SHORT && ptc_high_temperature_f ==0 && fan_warning_f ==0){
-            // key_down_short_handler();
+        
              SendData_Set_Command(0x06,0x01);
              tx_thread_sleep(2);
 		      key_dec_fun();
@@ -421,14 +417,7 @@ void tx_application_define(void *first_unused_memory)
 		    dry_key_handler() ;
 
 		}
-	    else if( flags & KEY_AI_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){
-	       
-	       
-		     // 处理WiFi键
-		       SendData_Set_Command(0x05,0x01);
-	           tx_thread_sleep(2);
-	       
-	     }
+	  
 		
 	}   
        

@@ -6,9 +6,9 @@
 static void works_timer_disp_numaber(void)
 {
 
-     switch(run_t.time_setting_mode){//switch(run_t.setup_timer_timing_item){
+     switch(gpro_t.ui_time_mode){//switch(run_t.setup_timer_timing_item){
 
-      case works_time:
+      case TIME_MODE_NORMAL:
         
          lcd_t.number5_low=(gpro_t.disp_time_hours ) /10;
          lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.disp_time_hours) /10;
@@ -27,25 +27,8 @@ static void works_timer_disp_numaber(void)
     
     break;
 
-    case setup_timer:
-        
-//               lcd_t.number5_low=(gpro_t.timer_time_minutes ) /10;
-//               lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.timer_time_minutes) /10;
-//    
-//               lcd_t.number6_low = (gpro_t.timer_time_minutes ) %10;;
-//               lcd_t.number6_high =   lcd_t.number6_low;//(gpro_t.timer_time_minutes ) %10;
-//    
-//               lcd_t.number7_low =0;
-//               lcd_t.number7_high = 0;
-//    
-//               lcd_t.number8_low = 0;
-//               lcd_t.number8_high = 0;
 
-
-    break;
-
-
-    case timer_time:
+    case TIME_MODE_TIMER:
  
 
            	lcd_t.number5_low=(gpro_t.timer_time_minutes ) /10;

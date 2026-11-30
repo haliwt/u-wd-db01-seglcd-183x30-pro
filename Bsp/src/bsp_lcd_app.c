@@ -36,21 +36,21 @@ static inline void set_wifi_icon(uint8_t symbol, uint8_t flag, uint8_t wifi_num_
     display_wifi_icon_flag = flag;
 }
 
-void wifi_icon_blink_reg0xc5_handler(void)
+void wifi_icon_no_wifi_handler(void)
 {
    // uint8_t wifi_num_val = lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high];
 	static uint8_t wifi_flag;
     uint8_t wifi_base;
     // 已连接状态
-    if (gpro_t.connect_wifi_state == 1) {
-        run_t.wifi_led_fast_blink_flag = 0;
+    if (gpro_t.connect_wifi_state ==  true) {
+        gpro_t.wifi_led_fast_blink_flag = false;
         TM1723_Write_Display_Data(0xC5, (WIFI_Symbol + lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high]) & 0xff);
     
         return;
     }
 
     // 未连接状态
-    if (run_t.wifi_led_fast_blink_flag == 0 && gpro_t.connect_wifi_state == 0) {
+    if (gpro_t.wifi_led_fast_blink_flag == false &&  gpro_t.connecting_wifi_flag == false) {
         // 慢闪逻辑
 
 		if(lcd_t.gTimer_wifi_500ms > 99){
@@ -58,27 +58,11 @@ void wifi_icon_blink_reg0xc5_handler(void)
 			wifi_flag = !wifi_flag ;
 			}
 
-		  gpro_t.wifi_flag = wifi_flag ? WIFI_Symbol : WIFI_NO_Symbol;
-          TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high]) & 0xff);
+		  gpro_t.connect_wifi_state = wifi_flag ? WIFI_Symbol : WIFI_NO_Symbol;
+          TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high]) & 0xff);
 		
 	} 
 }
-//	else {
-//        // 快闪逻辑
-//        if(lcd_t.gTimer_wifi_500ms > 9){//10*14=140ms
-//            lcd_t.gTimer_wifi_500ms=0;
-//			wifi_flag = !wifi_flag ;
-//		}
-//        wifi_base = wifi_flag ? WIFI_Symbol : WIFI_NO_Symbol;
-//        TM1723_Write_Display_Data(0xC5, (wifi_base + wifi_num_val) & 0xff);
-
-//        // 超时退出快闪
-//        if (run_t.gTimer_wifi_connect_counter > 120) {
-//            run_t.gTimer_wifi_connect_counter = 0;
-//            run_t.wifi_led_fast_blink_flag = 0;
-//        }
-//    }
-//}
 
 
 /**
@@ -89,7 +73,7 @@ void wifi_icon_blink_reg0xc5_handler(void)
 */
 static void display_lowbit_lunmber4_reg0xc9_handler(void)
 {
-    if(run_t.time_setting_mode != setup_timer){
+    if(gpro_t.ui_time_mode != setup_timer){
 
        TM1723_Write_Display_Data(0xC9,((T8_HUM +lcdNumber4_Low[lcd_t.number4_low])+lcdNumber5_High[lcd_t.number5_high])&0xff);
 
@@ -191,7 +175,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 
 		   if(gpro_t.connect_wifi_state == 0 ){
-           	TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           	TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -213,7 +197,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-           		TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -236,7 +220,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-           		TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -258,7 +242,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-           		TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -281,7 +265,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-           		TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -305,7 +289,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-                TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+                TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -328,7 +312,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 			 }
 		     TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-           		TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -352,7 +336,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
 		    if(gpro_t.connect_wifi_state == 0 ){
-           		TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+           		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
 		    else{ 
@@ -375,7 +359,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 static void works_timer_disp_numaber(void)
 {     
     
-    switch(run_t.time_setting_mode){//switch(run_t.setup_timer_timing_item){
+    switch(gpro_t.ui_time_mode){//switch(run_t.setup_timer_timing_item){
 
       case works_time:
         
@@ -541,7 +525,7 @@ void disp_temp_humidity_wifi_icon_handler(void)
 
 	     gpro_t.set_temperature_special_flag  = false;
          number_blink_times = 20;
-	     return ;
+	     //return ;
 
 	}
 
@@ -567,19 +551,19 @@ void wifi_icon_blink_faster_handler(void)
 {
     static uint8_t wifi_flag=1;
      // 未连接状态
-    if (run_t.wifi_led_fast_blink_flag == 1 && gpro_t.connect_wifi_state == 0) {
+    if (gpro_t.wifi_led_fast_blink_flag == 1 && gpro_t.connect_wifi_state == 0) {
 		// 快闪逻辑
         if(lcd_t.gTimer_wifi_500ms > 9){//10*14=140ms
             lcd_t.gTimer_wifi_500ms=0;
 			wifi_flag = !wifi_flag ;
 		}
-        gpro_t.wifi_flag = wifi_flag ? WIFI_Symbol : WIFI_NO_Symbol;
-        TM1723_Write_Display_Data(0xC5, (gpro_t.wifi_flag + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
+        gpro_t.connect_wifi_state = wifi_flag ? WIFI_Symbol : WIFI_NO_Symbol;
+        TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
         // 超时退出快闪
         if (run_t.gTimer_wifi_connect_counter > 120) {
             run_t.gTimer_wifi_connect_counter = 0;
-            run_t.wifi_led_fast_blink_flag = 0;
+            gpro_t.wifi_led_fast_blink_flag = 0;
         }
     }
 

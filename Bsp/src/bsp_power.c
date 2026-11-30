@@ -24,6 +24,15 @@ typedef enum{
 
 static PTC_State ptc_state = PTC_STATE_OFF;
 
+typedef enum{
+
+ 
+   FAN_WARNING= 0x80,
+   PTC_WARNING
+
+}WARNING_STATE;
+
+
 
 // --- 2. 定义分时任务控制结构体 ---
 typedef struct { 
@@ -205,26 +214,9 @@ static void power_on_initial(void)
           gpro_t.gTimer_timer_seconds_counter=0;
 		  gpro_t.works_dispTime_minutes=0;
 		  works_interval_f=0;
-
-		   // gpro_t.long_key_power_counter =0; 
- 
-	   //copy
-	      gpro_t.fan_run_one_minute=0;
-  
-
-        
-		//end
          gpro_t.set_up_temperature_value=40; //WT.EDIT 2025.01.15
-        run_t.time_setting_mode = works_time;//WT.EDIT 2025.01.15
-        run_t.smart_phone_set_temp_value_flag =0;//WT.EDIT 2025.01.15
-       // gpro_t.set_temp_value_success=0;//WT.EDIT 2025.01.15
-        
-		gpro_t.first_set_ptc_on =0;
-		gpro_t.first_rcoder_ptc_on_flag=0;
-        
-       
-     
-	     gpro_t.power_on_step =1;
+         gpro_t.first_set_ptc_on =0;
+	     gpro_t.on_step =1;
 
    
 
@@ -232,14 +224,13 @@ static void power_on_initial(void)
 
 	  case 1:
 
-	     gpro_t.gTimer_disp_temp_humi_value=20;
 	      gpro_t.set_up_temperature_value=40;
 
 		 if(dc_disp==0){
 			dc_disp++;
 
             display_lcd_Icon_init();
-		    //tx_thread_sleep(100);//stop 1s.
+		   
 		 }
          else 
 		 	dsiplay_numbers_one_to_four_fun();
@@ -277,16 +268,7 @@ static void power_on_cycle(void)
         if ((current_tick - g_tasks[i].last_tick) >= g_tasks[i].period) 
         {
 
-//            // 【关键对齐】：将配置表的 ms 转换为当前硬件环境的 Tick 数
-//            // 既然 1 Tick = 10ms，那么 Tick数 = ms / 10
-//            uint32_t period_tick = g_tasks[i].period_ms / 10;
-        
-//	        // 防止配置错误：如果误填了小于 10ms 的周期，强制算作 1 个 Tick
-//	        if (period_tick == 0) {
-//	            period_tick = 1; 
-//	        }
-
-		   // 【工业级进化：防轰炸饱和截断】
+            // 【工业级进化：防轰炸饱和截断】
             // 如果卡顿/被高优先级抢占的时间超过了 2 个周期，直接对齐当前时间，放弃追赶
             if ((current_tick - g_tasks[i].last_tick) > (g_tasks[i].period * 2)) 
             {
@@ -365,7 +347,7 @@ static void handler_disp_fan_leaf(void)
 
 static void handler_disp_wifi_icon(void)
 {
-	wifi_icon_blink_reg0xc5_handler();
+	wifi_icon_no_wifi_handler();
 	handler_tx_version();
 
 }
@@ -454,7 +436,7 @@ static void set_temperature_compare_value_fun(void)
 
 			   if(gpro_t.g_manual_shutoff_dry_flag==0){
 				   gpro_t.g_dry_flag = 1;
-					LED_DRY_ON();
+					//LED_DRY_ON();
 				   ptc_state = PTC_STATE_ON ;
 				   if(gpro_t.first_ptc_on==1)gpro_t.first_set_ptc_on  = 2;
 				   
@@ -469,7 +451,7 @@ static void set_temperature_compare_value_fun(void)
 			  if(gpro_t.g_manual_shutoff_dry_flag==0){
 
 				gpro_t.g_dry_flag = 1;
-				LED_DRY_ON();
+				//LED_DRY_ON();
 		   
 				ptc_state = PTC_STATE_ON ;
 			   SendData_Set_Command(0x22,1);
@@ -554,9 +536,7 @@ void power_key_long_fun(void)
     
     gpro_t.connect_wifi_state =0;
     run_t.gTimer_wifi_connect_counter=0;
-  
-    run_t.wifi_receive_led_fast_led_flag=0; //adjust if mainboard receive of connect wifi of signal
-    run_t.wifi_led_fast_blink_flag=1;
+   
   
 }
 
@@ -821,5 +801,129 @@ void two_hours_recoder_fun(void)
 }
   
 
+/**************************************************************************************
+*
+*Function Name:void display_timer_and_beijing_time_handler(void)
+*Function: all display times with content 
+*Input Ref:
+*Return Ref:
+*
+**************************************************************************************/
+void display_timer_and_beijing_time_handler(void)
+{
+
+	switch(gpro_t.ui_time_mode) {
+		case TIME_MODE_NORMAL:		handle_works_time_mode(); break;
+		case TIME_MODE_TIMER:		handle_timer_time_mode(); break;
+		case SETUP_TIMER:		disp_set_timer_timing_value_fun() ; break;
+		case FAN_WARNING:		handle_fan_warning_mode(); break;
+		case PTC_WARNING:		handle_ptc_warning_mode(); break;
+	}
+
+}
+/******************************************************************************
+	*
+	*Function Name:static void handle_works_time_mode(void)
+	*Function: display of icon , "1" -> ON ,"0"-> OFF
+	*Input Ref:NO
+	*Return Ref:NO
+	*
+******************************************************************************/   
+static void handle_works_time_mode(void)
+{
+    static uint8_t disp_f ;
+    
+
+     if(lcd_t.display_beijing_time_flag == 0 && gpro_t.power_on_every_times == 1 ){
+
+              gpro_t.power_on_every_times++;
+              run_t.gTimer_disp_time_seconds=0; //WT.EDIT 2025.01.08
+     }
+     else if(lcd_t.display_beijing_time_flag == 1 && gpro_t.power_on_every_times == 1 ){
+        gpro_t.power_on_every_times++;
+     }
+    
+     counter_time_timing_fun(); 
+  
+	 disp_timer_run_times();
+
+
+}
+/**
+* @brief 
+* @note
+* @param
+* @return
+*/
+
+static void handle_timer_time_mode(void)
+{
+        
+     if(run_t.gTimer_again_switch_works > 2 && run_t.timer_set_success_flag==0){
+
+            run_t.time_setting_mode = works_time ;
+			run_t.gAI =1;
+		    display_ai_icon(run_t.gAI) ;
+			display_not_ai_timer_mode();
+	        power_on_init_disp_time_numbers();
+		}
+
+      
+	 
+       disp_timer_run_times();
+       counter_time_timing_fun(); 
+	   
+
+    
+}
+/**
+* @brief 
+* @note
+* @param
+* @return
+*/
+
+static void handle_fan_warning_mode(void)
+{
+    fan_default_warning_fun();
+         if(run_t.ptc_warning == 1){
+
+             if(gpro_t.gTimer_fan_to_ptc_warning > 2){
+
+                   gpro_t.gTimer_fan_to_ptc_warning = 0;
+               
+
+                 run_t.time_setting_mode = PTC_WARNING;
+
+            }
+
+         }
+}
+/**
+* @brief 
+* @note
+* @param
+* @return
+*/
+
+static void handle_ptc_warning_mode(void)
+{
+
+     ptc_high_temp_warning_fun();
+         if(run_t.fan_warning == 1){
+
+             if(gpro_t.gTimer_fan_to_ptc_warning > 2){
+
+                   gpro_t.gTimer_fan_to_ptc_warning = 0;
+               
+
+               run_t.time_setting_mode =FAN_WARNING;
+
+            }
+
+         }
+
+   
+}
 
 

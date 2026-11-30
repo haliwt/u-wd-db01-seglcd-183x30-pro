@@ -253,10 +253,9 @@ void lcd_donot_disp_screen(void)
 /*************************************************************************************
 	*
 	*Function Name: static void LCD_DisplayNumber_OneTwo_Icon_Handler(void)
-	*
-	*
-	*
-	*
+	*Function:
+	*Input Ref:
+	*Return Ref:
 	*
 *************************************************************************************/
 

@@ -17,7 +17,7 @@ static void display_works_or_timer_timing_fun(void);
 static void display_works_or_timer_timing_fun(void)
 {
       
-    if(run_t.time_setting_mode ==works_time){//switch(run_t.setup_timer_timing_item){
+    if(gpro_t.ui_time_mode ==works_time){//switch(run_t.setup_timer_timing_item){
 
     
         
@@ -34,7 +34,7 @@ static void display_works_or_timer_timing_fun(void)
     	 lcd_t.number8_high = lcd_t.number8_low ;//(gpro_t.disp_time_minutes )%10;
 
     }
-	else if(run_t.time_setting_mode ==timer_time){
+	else if(gpro_t.ui_time_mode ==timer_time){
 
 	        lcd_t.number5_low=(gpro_t.timer_time_minutes) /10;
 			lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.disp_time_hours) /10;
@@ -105,7 +105,7 @@ void disp_fan_speed_and_time_handler(void)
 
 		TM1723_Write_Display_Data(0xCA,(T15 + lcdNumber5_Low[lcd_t.number5_low] + lcdNumber6_High[lcd_t.number6_high])& 0xff);
 
-	if(run_t.time_setting_mode == setup_timer){
+	if(gpro_t.ui_time_mode == setup_timer){
 		TM1723_Write_Display_Data(0xCB,TIME_NO_COLON + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high] & 0xff);	
 	}
 	else{
@@ -143,7 +143,7 @@ void disp_fan_speed_and_time_handler(void)
 		TM1723_Write_Display_Data(0xC9,(T8_HUM + lcdNumber4_Low[lcd_t.number4_low] + lcdNumber5_High[lcd_t.number5_high]) & 0xFF);
 		TM1723_Write_Display_Data(0xCA,(T15_NO + lcdNumber5_Low[lcd_t.number5_low] + lcdNumber6_High[lcd_t.number6_high]) & 0xff);
 
-        if(run_t.time_setting_mode == setup_timer){
+        if(gpro_t.ui_time_mode == setup_timer){
 			TM1723_Write_Display_Data(0xCB,(TIME_NO_COLON + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high])& 0xff);	
         }
 		else
@@ -197,7 +197,7 @@ void disp_time_four_numbers_init(void)
 
 	TM1723_Write_Display_Data(0xCA,(T15 + lcdNumber5_Low[lcd_t.number5_low] + lcdNumber6_High[lcd_t.number6_high])& 0xff);
 
-	if(run_t.time_setting_mode == setup_timer){
+	if(gpro_t.ui_time_mode == setup_timer){
 		TM1723_Write_Display_Data(0xCB,TIME_NO_COLON + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high] & 0xff);	
 	}
 	else{

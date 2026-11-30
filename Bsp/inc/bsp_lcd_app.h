@@ -13,7 +13,7 @@ void disp_kill_dry_ster_temperature_humidity_hanlder(void);
 
 void disp_time_colon_ion_handler(void);
 
-void wifi_icon_blink_reg0xc5_handler(void);
+void wifi_icon_no_wifi_handler(void);
 
 
 

@@ -109,7 +109,7 @@ typedef struct _main_ref{
 
  bool key_add_dec_pressed_flag;
  bool set_timer_timing_value_success;
- bool ui_time_mode;
+ uint8_t  ui_time_mode;
  bool one_minute_flag;
  bool timer_one_minute_flag;
  bool connecting_wifi_flag;
@@ -126,6 +126,8 @@ typedef struct _main_ref{
  uint8_t set_timer_timing_doing_value;
  uint8_t dht11_temperature_value;
  uint8_t dht11_humidity_value;
+
+ bool wifi_led_fast_blink_flag;
  
 
  

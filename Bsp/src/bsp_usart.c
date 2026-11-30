@@ -370,9 +370,11 @@ static void parse_cmd_or_data(uint8_t *pdata)
       
      
           gpro_t.connecting_wifi_flag =1;
-
-         
-		
+		  gpro_t.connect_wifi_state  = false;
+       
+          gpro_t.gTimer_wifi_connect_counter=0;
+      
+          gpro_t.wifi_led_fast_blink_flag=1;
           SendWifiData_Answer_Cmd(0x05,0x01); //WT.EDIT 2024.12.28
           tx_thread_sleep(1);
          
@@ -494,7 +496,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 	 case 0x1F:
 	   if(pdata[3]==1){ // recach 2 hours 
 	     gpro_t.connect_wifi_state = true;
-		 LED_WIFI_ON();
+		 //LED_WIFI_ON();
 	   }
 	   else if(pdata[3]==0){
          gpro_t.connect_wifi_state = false;
@@ -713,9 +715,15 @@ static void parse_recieve_copy_data(uint8_t *pddata)
 		
 		 	gpro_t.gTimer_wifi_connect_counter=0;
 		 	gpro_t.connecting_wifi_flag = true;
+		    gpro_t.connect_wifi_state  = false;
+		    gpro_t.wifi_led_fast_blink_flag= true;
 			
          }
-		 else if(pddata[4] ==0)gpro_t.connecting_wifi_flag = false;
+		 else if(pddata[4] ==0){
+		 	
+		 	gpro_t.connecting_wifi_flag = false;
+			gpro_t.wifi_led_fast_blink_flag= false;
+		 }
 
 	 break;
 
