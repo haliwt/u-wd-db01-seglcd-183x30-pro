@@ -17,7 +17,7 @@ static void display_works_or_timer_timing_fun(void);
 static void display_works_or_timer_timing_fun(void)
 {
       
-    if(gpro_t.ui_time_mode ==works_time){//switch(run_t.setup_timer_timing_item){
+    if(gpro_t.ui_time_mode == TIME_MODE_NORMAL){//switch(run_t.setup_timer_timing_item){
 
     
         
@@ -34,7 +34,7 @@ static void display_works_or_timer_timing_fun(void)
     	 lcd_t.number8_high = lcd_t.number8_low ;//(gpro_t.disp_time_minutes )%10;
 
     }
-	else if(gpro_t.ui_time_mode ==timer_time){
+	else if(gpro_t.ui_time_mode ==TIME_MODE_TIMER){
 
 	        lcd_t.number5_low=(gpro_t.timer_time_minutes) /10;
 			lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.disp_time_hours) /10;
@@ -93,9 +93,7 @@ void disp_fan_speed_and_time_handler(void)
 	         
 
 	 }
-
-
-	display_works_or_timer_timing_fun();
+    display_works_or_timer_timing_fun();
 		
 	//tx_thread_sleep(10);//WT.EDIT 2026.07.24
 	switch(gpro_t.disp_fan_switch_flag){
@@ -105,7 +103,7 @@ void disp_fan_speed_and_time_handler(void)
 
 		TM1723_Write_Display_Data(0xCA,(T15 + lcdNumber5_Low[lcd_t.number5_low] + lcdNumber6_High[lcd_t.number6_high])& 0xff);
 
-	if(gpro_t.ui_time_mode == setup_timer){
+	if(gpro_t.ui_time_mode == SETUP_TIMER){
 		TM1723_Write_Display_Data(0xCB,TIME_NO_COLON + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high] & 0xff);	
 	}
 	else{
@@ -143,10 +141,10 @@ void disp_fan_speed_and_time_handler(void)
 		TM1723_Write_Display_Data(0xC9,(T8_HUM + lcdNumber4_Low[lcd_t.number4_low] + lcdNumber5_High[lcd_t.number5_high]) & 0xFF);
 		TM1723_Write_Display_Data(0xCA,(T15_NO + lcdNumber5_Low[lcd_t.number5_low] + lcdNumber6_High[lcd_t.number6_high]) & 0xff);
 
-        if(gpro_t.ui_time_mode == setup_timer){
+        if(gpro_t.ui_time_mode == SETUP_TIMER){
 			TM1723_Write_Display_Data(0xCB,(TIME_NO_COLON + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high])& 0xff);	
         }
-		else
+		else 
 		 TM1723_Write_Display_Data(0xCB,(gpro_t.disp_time_colon_flag + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high]) & 0xff);
 
       
@@ -197,7 +195,7 @@ void disp_time_four_numbers_init(void)
 
 	TM1723_Write_Display_Data(0xCA,(T15 + lcdNumber5_Low[lcd_t.number5_low] + lcdNumber6_High[lcd_t.number6_high])& 0xff);
 
-	if(gpro_t.ui_time_mode == setup_timer){
+	if(gpro_t.ui_time_mode == SETUP_TIMER){
 		TM1723_Write_Display_Data(0xCB,TIME_NO_COLON + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high] & 0xff);	
 	}
 	else{

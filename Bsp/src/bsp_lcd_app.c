@@ -73,7 +73,7 @@ void wifi_icon_no_wifi_handler(void)
 */
 static void display_lowbit_lunmber4_reg0xc9_handler(void)
 {
-    if(gpro_t.ui_time_mode != setup_timer){
+    if(gpro_t.ui_time_mode != SETUP_TIMER){
 
        TM1723_Write_Display_Data(0xC9,((T8_HUM +lcdNumber4_Low[lcd_t.number4_low])+lcdNumber5_High[lcd_t.number5_high])&0xff);
 
@@ -361,7 +361,7 @@ static void works_timer_disp_numaber(void)
     
     switch(gpro_t.ui_time_mode){//switch(run_t.setup_timer_timing_item){
 
-      case works_time:
+      case TIME_MODE_NORMAL:
         
          lcd_t.number5_low=(gpro_t.disp_time_hours ) /10;
          lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.disp_time_hours) /10;
@@ -380,7 +380,7 @@ static void works_timer_disp_numaber(void)
     
     break;
 
-    case setup_timer:
+    case SETUP_TIMER:
         
 
 
@@ -566,6 +566,69 @@ void wifi_icon_blink_faster_handler(void)
             gpro_t.wifi_led_fast_blink_flag = 0;
         }
     }
+
+
+}
+
+/**
+*
+*@brief 
+*@notice
+*@param
+*@return 
+*
+**/
+void display_not_ai_timer_mode(void)
+{
+    switch(gpro_t.ui_time_mode){//switch(run_t.setup_timer_timing_item){
+
+      case TIME_MODE_NORMAL:
+        
+	    display_ai_icon(1) ;
+	
+        
+         lcd_t.number5_low=(gpro_t.dispTime_hours ) /10;
+         lcd_t.number5_high =lcd_t.number5_low;//(run_t.dispTime_hours) /10;
+
+    	 lcd_t.number6_low = (gpro_t.dispTime_hours ) %10;;
+    	 lcd_t.number6_high =  lcd_t.number6_low ;//(run_t.dispTime_hours ) %10;
+         
+         lcd_t.number7_low = (gpro_t.dispTime_minutes )/10;
+    	 lcd_t.number7_high = lcd_t.number7_low;//(run_t.dispTime_minutes )/10;
+
+    	 lcd_t.number8_low = (gpro_t.dispTime_minutes )%10;
+    	 lcd_t.number8_high = lcd_t.number8_low ;//(run_t.dispTime_minutes )%10;
+
+     
+      
+    
+    break;
+
+     case TIME_MODE_TIMER:
+ 
+           display_ai_icon(0) ;
+        
+           	lcd_t.number5_low=(gpro_t.timer_time_hours ) /10;
+			lcd_t.number5_high =lcd_t.number5_low;//(run_t.timer_time_hours) /10;
+
+			lcd_t.number6_low = (gpro_t.timer_time_hours ) %10;;
+			lcd_t.number6_high = lcd_t.number6_low;//(run_t.timer_time_hours ) %10;
+
+			lcd_t.number7_low = (gpro_t.timer_time_minutes )/10;
+			lcd_t.number7_high =lcd_t.number7_low ;//(run_t.timer_time_minutes)/10;
+
+			lcd_t.number8_low = (gpro_t.timer_time_minutes)%10;
+			lcd_t.number8_high = lcd_t.number8_low ;//(run_t.timer_time_minutes )%10;
+
+
+    break;
+
+     }
+
+     
+
+
+//	power_on_init_disp_time_numbers();
 
 
 }

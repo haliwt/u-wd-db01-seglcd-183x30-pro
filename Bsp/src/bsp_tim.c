@@ -30,16 +30,18 @@ void tim6_isr_hander(void)
 					gpro_t.gTimer_time_colon ++;
 					gpro_t.gTimer_key_temp_timing++;
 					gpro_t.gTimer_waiting_ack++;
+				
+					gpro_t.gTimer_key_timing ++;
 
 					if(++gpro_t.gTimer_timer_seconds_counter >59){
 						 gpro_t.gTimer_timer_seconds_counter=0;
                          gpro_t.timer_one_minute_flag = true;
-					     gpro_t.gTimer_minutes_counter ++;
-                    }
+					   
+					}
 				
 				     if(++ gpro_t.gTimer_timing_seconds_counter> 59){//1s *60 =60s 
 					    gpro_t.gTimer_timing_seconds_counter = 0;
-						gpro_t.one_minute_flag=true;
+				
 						gpro_t.works_dispTime_minutes++;
 					   
 					    if(gpro_t.works_dispTime_minutes > 59){
@@ -47,6 +49,7 @@ void tim6_isr_hander(void)
                             gpro_t.works_dispTime_hours ++ ;
 						    if(gpro_t.works_dispTime_hours >99)gpro_t.works_dispTime_hours =0;
 						}
+						CycleTimer_Process();
 				     }
 
 				} 

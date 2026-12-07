@@ -225,8 +225,8 @@ void tx_application_define(void *first_unused_memory)
   
    while(1){
 
-    power_on_off_handler();
-
+     
+     power_run_handler();
      LL_IWDG_ReloadCounter(IWDG);//IWDG_ReloadCounter();
     
 	
@@ -379,7 +379,8 @@ void tx_application_define(void *first_unused_memory)
              //key_mode_short_handler();
               SendData_Set_Command(0x06,0x01);
 		      tx_thread_sleep(2);
-	          mode_key_handler();
+	         
+	          mode_key_short_handler(); //mode_key_handler();
 		} 
 		else if(flags & KEY_MODE_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){
            
@@ -401,22 +402,9 @@ void tx_application_define(void *first_unused_memory)
 		      key_dec_fun();
 		     
 		}
-		else if(flags & KEY_PLASMA_SHORT && ptc_high_temperature_f ==0 && fan_warning_f ==0){
 		
 		
-		   plasma_key_handler() ;
-		}
-		else if(flags & KEY_MOUSE_SHORT && ptc_high_temperature_f ==0 && fan_warning_f ==0){
-			 
 		
-				mouse_key_handler() ;
-			 
-		}
-		else if(flags & KEY_DRY_SHORT && ptc_high_temperature_f ==0 && fan_warning_f ==0){
-
-		    dry_key_handler() ;
-
-		}
 	  
 		
 	}   

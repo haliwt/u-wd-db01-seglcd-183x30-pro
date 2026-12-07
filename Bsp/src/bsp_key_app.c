@@ -69,22 +69,22 @@ void set_temperature_value(int8_t delta)
 void adjust_timer_minutes(int8_t delta_min) 
 {
     
-    gpro_t.timer_dispTime_minutes=0;
-    gpro_t.timer_dispTime_hours += delta_min;//gpro_t.timer_dispTime_minutes
+    gpro_t.timer_time_minutes=0;
+    gpro_t.timer_time_hours += delta_min;//gpro_t.timer_time_minutes
 
-	if(gpro_t.timer_dispTime_hours > 24){
-         gpro_t.timer_dispTime_hours =24;
+	if(gpro_t.timer_time_hours > 24){
+         gpro_t.timer_time_hours =24;
    	}
-	else if (gpro_t.timer_dispTime_hours < 0) {
-        gpro_t.timer_dispTime_hours = 0 ;  // 循环处理负值
+	else if (gpro_t.timer_time_hours < 0){
+        gpro_t.timer_time_hours = 0 ;  // 循环处理负值
     }
 
-	gpro_t.hours_two_decade_bit    = gpro_t.timer_dispTime_hours / 10;
-    gpro_t.hours_two_unit_bit      = gpro_t.timer_dispTime_hours % 10;
+	gpro_t.hours_two_decade_bit    = gpro_t.timer_time_hours / 10;
+    gpro_t.hours_two_unit_bit      = gpro_t.timer_time_hours % 10;
   
 
 
-	Display_Timing(gpro_t.timer_dispTime_hours,gpro_t.timer_dispTime_minutes,0);
+	//Display_Timing(gpro_t.timer_time_hours,gpro_t.timer_time_minutes,0);
 
     
 }
@@ -221,7 +221,7 @@ void mouse_key_handler(void)
 }
 /****************************************************************
 	*
-	*Function Name :void mode_key_handler(void)
+	*Function Name :
 	*Function : set timer timing how many ?
 	*Input Parameters :NO
 	*Retrurn Parameter :NO
@@ -231,25 +231,25 @@ void key_add_fun(void)
 {
     if(ptc_high_temperature_f == 1) return;
 
-   
-   
-    switch(gpro_t.set_timer_timing_doing_value)
+    switch(gpro_t.key_adj_mode)
     {
 
-	    case 3:
+	  
 		case 0:  // 设置温度增加
-            
+            gpro_t.ui_time_mode = TIME_MODE_NORMAL;
             set_temperature_value(+1);
 		   
 		    
-            break;
+        break;
 
         case 1:  // 设置定时增加（每次加60分钟）
-         
+            gpro_t.ui_time_mode =  SETUP_TIMER  ;
             gpro_t.gTimer_key_timing = 0;
+	
             gpro_t.key_add_dec_pressed_flag = true;
+			
             adjust_timer_minutes(1);  // 固定每次加60分钟
-            break;
+        break;
     }
    	
 }
@@ -268,16 +268,15 @@ void key_dec_fun(void)
     if(ptc_high_temperature_f == 1) return;
 
 
-    switch(gpro_t.set_timer_timing_doing_value)
+    switch(gpro_t.key_adj_mode)
     {
 
-        case 3:
-		case 0:  // 设置温度减少
+		case TIME_MODE_NORMAL:  // 设置温度减少
           
             set_temperature_value(-1);
             break;
 
-        case 1:  // 设置定时减少（每次减60分钟）
+        case TIME_MODE_TIMER:  // 设置定时减少（每次减60分钟）
          
             gpro_t.gTimer_key_timing = 0;
             gpro_t.key_add_dec_pressed_flag = 1;
@@ -287,7 +286,7 @@ void key_dec_fun(void)
 }
 /****************************************************************
 	*
-	*Function Name :void mode_key_handler(void)
+	*Function Name :
 	*Function : set timer timing how many ?
 	*Input Parameters :NO
 	*Retrurn Parameter :NO
@@ -296,7 +295,6 @@ void key_dec_fun(void)
 void mode_key_handler(void)
 {
 
-     
    gpro_t.gTimer_disp_mode_switch=0;
    gpro_t.key_model_short_flag = 1;
    if(gpro_t.ui_time_mode == TIME_MODE_TIMER){
@@ -347,16 +345,6 @@ void direct_temperature_compraison_handler(void)
 
 }
 
-
- 
-/****************************************************************
-	*
-	*Function Name :void wifi_mode_key_handler(void)
-	*Function : 
-	*Input Parameters :NO
-	*Retrurn Parameter :NO
-	*
-*****************************************************************/
 /******************************************************************************
 	*
 	*Function Name:
@@ -368,155 +356,81 @@ void direct_temperature_compraison_handler(void)
 void mode_key_short_handler(void)
 {
 
-     switch(gpro_t.ui_time_mode){
+   if(gpro_t.key_model_short_flag == true){
+     SendData_Set_Command(0x05,0x01);
+	 tx_thread_sleep(2);
+	 return ;
+   	}
+
+   gpro_t.key_adj_mode =!gpro_t.key_adj_mode;
+
+    switch(gpro_t.key_adj_mode){
 
 
-	 case 1:
+	 case TIME_MODE_TIMER:
 
-        if(gpro_t.set_timer_timing_value_success==true){
+        if(gpro_t.timer_set_success_flag==true){
 
-			Display_Timing(gpro_t.works_dispTime_hours,gpro_t.works_dispTime_minutes,0);
-
-			gpro_t.ui_time_mode = TIME_MODE_NORMAL; 
-			//gpro_t.key_disp_mode_flag =0xff;
-			SendData_Set_Command(0x07,0x01); // ai model
-			tx_thread_sleep(1);
-
-          }
-
+            gpro_t.g_ai_flag= false;
+			gpro_t.ui_time_mode = TIME_MODE_TIMER; 
 		
-   
-	  break;
+			
+			display_time_hours_minutes_fun();
 
-	  case 0:
-		   if(gpro_t.set_timer_timing_value_success== true){ 
-			    // gpro_t.ai_flag = no_ai_mode; //don't AI
+			
+		}
+		else{
+           gpro_t.timer_time_minutes=0;
+		   gpro_t.timer_time_hours = 0;
+		   gpro_t.g_ai_flag= true;
+		   gpro_t.ui_time_mode = TIME_MODE_TIMER; //key_t.disp_smg_mode_flag = TIME_MODE_TIMER;
+		   //don't display this AI icon.
+		  
 
-				Display_Timing(gpro_t.timer_dispTime_hours,gpro_t.timer_dispTime_minutes,0);
-			    gpro_t.ui_time_mode = TIME_MODE_TIMER; //key_t.disp_smg_mode_flag = TIME_MODE_TIMER;
-			   // gpro_t.key_disp_mode_flag =0xff;
-				SendData_Set_Command(0x07,0x02); //reverse switch don't displayb "AI"
-				tx_thread_sleep(1);
+		   display_time_hours_minutes_fun();
 
-		   }
-		   else if(gpro_t.set_timer_timing_value_success== false){
 
-                   Display_Timing(0,0,0);
-				   gpro_t.ui_time_mode = TIME_MODE_NORMAL; //key_t.disp_smg_mode_flag = TIME_MODE_TIMER;
-				  // gpro_t.key_disp_mode_flag =0xff;
-				   SendData_Set_Command(0x07,0x01); //ai model
-				   tx_thread_sleep(1);
-		  }
+		}
+
+	 break;
+
+	  case TIME_MODE_NORMAL:
+		  
+			    gpro_t.ui_time_mode = TIME_MODE_NORMAL; //key_t.disp_smg_mode_flag = TIME_MODE_TIMER;
+			    //don't display this AI icon.
+				gpro_t.g_ai_flag= false;
+	   
+				display_time_hours_minutes_fun();
+			     
+
+		  
 
          break;
      	}
 }
 
 
-/*
-*********************************************************************************************************
+/**********************************************************************************************************
 *	函 数 名: void process_keys(void) 
 *	功能说明:
 *	形    参：无
 *	返 回 值: 按键代码
-*********************************************************************************************************
-*/
+**********************************************************************************************************/
 void mode_key_long_handler(void)
 {
    
-       //run_t.gAI = 0;
+    
 	   gpro_t.g_ai_flag = false;
        display_ai_icon(gpro_t.g_ai_flag) ;
 
 	   gpro_t.gTimer_disp_mode_switch=0;
-       gpro_t.key_model_short_flag = 0;
-       gpro_t.ui_time_mode = TIME_MODE_TIMER;
+       gpro_t.key_model_short_flag = true;
+	   gpro_t.key_adj_mode = true;  //set up timer hours moder
+       gpro_t.ui_time_mode = SETUP_TIMER;
 	   
-       gpro_t.gTimer_disp_temp_humi_value=0;
-      // gpro_t.ui_time_mode = setup_timer;
-       gpro_t.set_timer_f = 1;
-       run_t.gTimer_key_timing=0;
-       gpro_t.gTimer_disp_temp_humi_value=0;
+	   gpro_t.gTimer_key_timing=0;
+      
 
-}
-
-
-/**
-* @brief 
-* @note
-* @param
-* @return
-*/
-
-static void disp_set_timer_timing_value_fun(void) 
-{
-    static uint8_t tim_bit_1_hours, tim_bit_2_hours,tim_bit_1_minutes,tim_bit_2_minutes;
-
-    uint8_t mask;
-
-
-    if(run_t.gTimer_key_timing < 4) {
-        tim_bit_2_hours = run_t.timer_time_hours / 10;
-        tim_bit_1_hours = run_t.timer_time_hours % 10;
-
-		tim_bit_2_minutes = run_t.timer_time_minutes /10;
-        tim_bit_1_minutes = run_t.timer_time_minutes % 10;
-
-        lcd_t.number5_low =  tim_bit_2_hours;
-		lcd_t.number5_high = tim_bit_2_hours;
-        lcd_t.number6_low =  tim_bit_1_hours;
-		lcd_t.number6_high = tim_bit_1_hours;
-		
-        lcd_t.number7_low = tim_bit_2_minutes ;
-		lcd_t.number7_high = tim_bit_2_minutes;
-        lcd_t.number8_low = tim_bit_1_minutes ;
-		lcd_t.number8_high= tim_bit_1_minutes;
-
-        //mask = blink_on ? 0xFF : 0x0F; // 闪烁掩码
-        //display_digits(mask, 1);
-	
-
-    } 
-	else{
-        
-        run_t.gTimer_seconds_counter = 0;
-
-        if (run_t.timer_time_hours != 0 && gpro_t.add_dec_key_be_pressed == 1){
-            run_t.timer_set_success_flag = timing_success;
-            run_t.time_setting_mode = timer_time;
-            run_t.gAI = 0;
-			gpro_t.add_dec_key_be_pressed++;
-			sendCmdNote_to_Data(0x2B,0x01);
-            //tx_thread_sleep(2);
-            
-
-        }
-		else  if (run_t.timer_time_hours == 0 && gpro_t.add_dec_key_be_pressed == 1){
-            run_t.timer_set_success_flag = timing_not_definition;
-            run_t.time_setting_mode = works_time;
-	        run_t.timer_time_minutes =0;
-            run_t.gAI = 1;
-		    gpro_t.add_dec_key_be_pressed++;
-			sendCmdNote_to_Data(0x2B,0);
-            //tx_thread_sleep(1);
-
-		}
-        else if( run_t.timer_set_success_flag == timing_not_definition){
-            run_t.gAI = 1;
-            run_t.time_setting_mode = works_time;
-		     sendCmdNote_to_Data(0x2B,0);
-             //tx_thread_sleep(1);
-
-			
-        }
-		else if( run_t.timer_set_success_flag == timing_success){
-			 run_t.gAI = 0;
-            run_t.time_setting_mode = timer_time;
-
-		}
-    }
-
-    TIM1723_Write_Cmd(LUM_VALUE);
 }
 
 

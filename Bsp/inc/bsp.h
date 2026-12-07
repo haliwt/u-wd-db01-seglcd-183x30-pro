@@ -34,6 +34,7 @@
 
 //
 #include "bsp_power.h"
+#include "bsp_app_power.h"
 #include "bsp_led.h"
 
 #include "bsp_key.h"
@@ -48,8 +49,10 @@
 #include "bsp_lcd.h"
 #include "bsp_tm1723.h"
 #include "bsp_fan_leaf.h"
+#include "bsp_cycle_time.h"
 
 #include "bsp_lcd_app.h"
+#include "bsp_vershion.h"
 
 #include "bsp_threadx.h"
 #include "bsp_wifi.h"
@@ -108,22 +111,26 @@ typedef struct _main_ref{
  bool g_time_disp_colon_flag;
 
  bool key_add_dec_pressed_flag;
- bool set_timer_timing_value_success;
+ 
  uint8_t  ui_time_mode;
- bool one_minute_flag;
+
  bool timer_one_minute_flag;
  bool connecting_wifi_flag;
  bool two_hours_stop_flag ;//two_hours_stop_flag
- uin8_t send_cmd_0x19_waiting_ack ;
+ uint8_t send_cmd_0x19_waiting_ack ;
+ bool timer_set_success_flag;
+ bool add_dec_key_be_pressed;
 	  
 
  
  uint8_t first_set_ptc_on;
  uint8_t  first_ptc_on;
  uint8_t  set_timer_first_smg_blink_flag;
+// uint8_t timer_dispTime_hours;
+// uint8_t timer_dispTime_minutes;
  
 
- uint8_t set_timer_timing_doing_value;
+ bool key_adj_mode;
  uint8_t dht11_temperature_value;
  uint8_t dht11_humidity_value;
 
@@ -141,6 +148,10 @@ typedef struct _main_ref{
  uint8_t seting_timer_flag;
  uint8_t first_temp_compare_f;
  uint8_t setting_temperature_value;
+ uint8_t dispTime_minutes;
+ uint8_t dispTime_hours ;
+ uint8_t disp_fan_switch_flag;
+ uint8_t disp_time_colon_flag ;
 
 
 
@@ -151,10 +162,6 @@ typedef struct _main_ref{
  //volatile uint8_t time_200ms_f;
  volatile uint8_t time_100ms_fast_led_f;
 
- volatile uint8_t time_400ms_f;
- volatile uint8_t time_500ms_f;
- volatile uint8_t time_600ms_f;
- volatile uint8_t time_900ms_f;
  volatile uint8_t works_dispTime_hours;
   volatile int8_t works_dispTime_minutes;
 
@@ -166,8 +173,12 @@ typedef struct _main_ref{
   volatile uint8_t  gTimer_timer_seconds_counter;
   volatile uint8_t  gTimer_timing_seconds_counter;
   volatile uint8_t  gTimer_time_colon ;
-  volatile uint8_t  gTimer_minutes_counter;
+  
   volatile uint8_t  gTimer_waiting_ack ;
+  volatile uint8_t gTimer_seconds_counter;
+  volatile uint8_t gTimer_disp_time_seconds;
+
+
 
 
 

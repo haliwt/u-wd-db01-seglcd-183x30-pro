@@ -26,6 +26,9 @@ void wifi_icon_blink_faster_handler(void);
 
 void dsiplay_numbers_one_to_four_fun(void);
 
+void display_not_ai_timer_mode(void);
+
+
 
 #endif 
 

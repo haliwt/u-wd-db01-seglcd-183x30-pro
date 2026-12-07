@@ -46,7 +46,6 @@ void mode_key_long_handler(void);
 
 void power_key_handler(void) ;
 
-void mode_key_handler(void);
 
 
 void handle_mode_key_long_press(void);

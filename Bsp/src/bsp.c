@@ -25,7 +25,7 @@ main_ref gpro_t;
  void bsp_init(void)
  {
   
-
+   CycleTimer_Init();
 
 	
 #if(Enable_EventRecorder == 1)  

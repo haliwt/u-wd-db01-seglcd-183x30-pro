@@ -17,6 +17,7 @@ extern uint8_t outputBuf[MAX_BUFFER_SIZE];
 
 
 void send_usart1_data(const uint8_t *pdata,uint8_t length);
+void SendData_PowerOnOff(uint8_t index);
 
 
 void SendWifiData_To_Cmd(uint8_t cmd,uint8_t data);

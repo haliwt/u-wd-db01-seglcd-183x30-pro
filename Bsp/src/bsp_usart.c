@@ -282,7 +282,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
         if(pdata[3] == 0x01 ){//phone_cmd_power
                ptc_prohibit_off_f =0; 
 			 
-			 if(works_interval_f==0){//two hours have a rest ten minutes .
+			 if(cycle_timer_t.wr_rest_ten_minutes_flag==0){//two hours have a rest ten minutes .
 	            if(fan_warning_f  ==0 && ptc_high_temperature_f ==0){ //PTC warning flag
                     gpro_t.g_dry_flag = true;
 					//LED_DRY_ON();
@@ -307,7 +307,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
    
 		  if(pdata[3]== 0x01){
 			 
-		     if(works_interval_f==0){//two hours have a rest ten minutes .
+		     if(cycle_timer_t.wr_rest_ten_minutes_flag==0){//two hours have a rest ten minutes .
 	            if(fan_warning_f  ==0 && ptc_high_temperature_f ==0){ //PTC warning flag
                     gpro_t.g_plasma_flag = true;
 					LED_PLASMA_ON();
@@ -336,7 +336,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 		
 			
    
-			if(works_interval_f==0 && fan_warning_f  ==0 && ptc_high_temperature_f ==0){
+			if(cycle_timer_t.wr_rest_ten_minutes_flag==0 && fan_warning_f  ==0 && ptc_high_temperature_f ==0){
 				
                gpro_t.g_mouse_flag = true;
 			   LED_MOUSE_ON();
@@ -348,7 +348,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 		  }
 		  else if(pdata[3] == 0x0){ //close 
           
-		   if(works_interval_f==0 && fan_warning_f  ==0 && ptc_high_temperature_f ==0){
+		   if(cycle_timer_t.wr_rest_ten_minutes_flag==0 && fan_warning_f  ==0 && ptc_high_temperature_f ==0){
 				
                gpro_t.g_mouse_flag = false;
 			   LED_MOUSE_OFF();
@@ -443,27 +443,6 @@ static void parse_cmd_or_data(uint8_t *pdata)
 
       case 0x19: //works 2 hours ,then have a rest 10 minutes ->notice 
 
-	    if(pdata[3]==1){ // recach 2 hours 
-
-            works_interval_f=1;
-        }
-		else if(pdata[3]==0){
-			  works_interval_f=0;//WT.EDIT 2026.01.26
-	
-		  
-        
-              if(ptc_prohibit_off_f >1)ptc_prohibit_off_f=1;//2026.02.27 WT.EDIT
-            
-		
-              if(ptc_prohibit_off_f ==1 &&ptc_prohibit_off_f==0){
-			  
-				
-              }
-			  if(gpro_t.g_plasma_flag==true)LED_PLASMA_ON();
-			  
-		}
-	   
-
 	  break;
 
 	 case 0x1A:
@@ -512,7 +491,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 	    if(ptc_prohibit_off_f  == 1)return ;
 		
         if(pdata[3]== 0x01){
-		     if(works_interval_f ==0 &&ptc_prohibit_off_f==0){
+		     if(cycle_timer_t.wr_rest_ten_minutes_flag ==0 &&ptc_prohibit_off_f==0){
 			     gpro_t.g_dry_flag = true;
 				 //LED_DRY_ON();
 			 
@@ -533,7 +512,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 	    if(pdata[3]== 0x01){
 
 		    ptc_prohibit_off_f =0;
-		     if(works_interval_f ==0){
+		     if(cycle_timer_t.wr_rest_ten_minutes_flag ==0){
 			     gpro_t.g_dry_flag = true;
 				 //LED_DRY_ON();
 			 
@@ -563,7 +542,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 			    if(gpro_t.setting_temperature_value > gpro_t.dht11_temperature_value ){ //gpro_t.dht11_temperature_value
 
 				   gpro_t.g_dry_flag = true;
-			       if(works_interval_f ==0){
+			       if(cycle_timer_t.wr_rest_ten_minutes_flag ==0){
 
                       // LED_DRY_ON();
 				   }
@@ -580,23 +559,23 @@ static void parse_cmd_or_data(uint8_t *pdata)
 			 
              if(pdata[5] > 0){
 	
-			  gpro_t.set_timer_timing_value_success= true;
+			  gpro_t.timer_set_success_flag= true;
 			  key_t.disp_smg_mode_flag= TIME_MODE_TIMER;
 			  gpro_t.ui_time_mode = TIME_MODE_TIMER;
  
-			   gpro_t.timer_dispTime_hours=pdata[5];
-			   gpro_t.timer_dispTime_minutes=0;
+			   gpro_t.timer_time_hours=pdata[5];
+			   gpro_t.timer_time_minutes=0;
 	  
 			   gpro_t.gTimer_timer_seconds_counter=0;
              }
 			 else if(pdata[5]== 0){
 
-	             gpro_t.set_timer_timing_value_success= false;
+	             gpro_t.timer_set_success_flag= false;
 				 key_t.disp_smg_mode_flag=TIME_MODE_NORMAL;
 				  gpro_t.ui_time_mode = TIME_MODE_NORMAL;
 	 
-				   gpro_t.timer_dispTime_hours=0;
-			       gpro_t.timer_dispTime_minutes=0;
+				   gpro_t.timer_time_hours=0;
+			       gpro_t.timer_time_minutes=0;
 	  
 
 			 }

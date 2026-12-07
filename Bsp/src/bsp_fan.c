@@ -3,54 +3,7 @@
 
 
 
-static void works_timer_disp_numaber(void)
-{
 
-     switch(gpro_t.ui_time_mode){//switch(run_t.setup_timer_timing_item){
-
-      case TIME_MODE_NORMAL:
-        
-         lcd_t.number5_low=(gpro_t.disp_time_hours ) /10;
-         lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.disp_time_hours) /10;
-
-    	 lcd_t.number6_low = (gpro_t.disp_time_hours ) %10;;
-    	 lcd_t.number6_high =  lcd_t.number6_low ;//(gpro_t.disp_time_hours ) %10;
-         
-         lcd_t.number7_low = (gpro_t.disp_time_minutes )/10;
-    	 lcd_t.number7_high = lcd_t.number7_low;//(gpro_t.disp_time_minutes )/10;
-
-    	 lcd_t.number8_low = (gpro_t.disp_time_minutes )%10;
-    	 lcd_t.number8_high = lcd_t.number8_low ;//(gpro_t.disp_time_minutes )%10;
-
-     
-      
-    
-    break;
-
-
-    case TIME_MODE_TIMER:
- 
-
-           	lcd_t.number5_low=(gpro_t.timer_time_minutes ) /10;
-			lcd_t.number5_high =lcd_t.number5_low;//(gpro_t.timer_time_minutes) /10;
-
-			lcd_t.number6_low = (gpro_t.timer_time_minutes ) %10;;
-			lcd_t.number6_high = lcd_t.number6_low;//(gpro_t.timer_time_minutes ) %10;
-
-			lcd_t.number7_low = (gpro_t.timer_time_minutes )/10;
-			lcd_t.number7_high =lcd_t.number7_low ;//(gpro_t.timer_time_minutes)/10;
-
-			lcd_t.number8_low = (gpro_t.timer_time_minutes)%10;
-			lcd_t.number8_high = lcd_t.number8_low ;//(gpro_t.timer_time_minutes )%10;
-
-
-    break;
-
-    
-
-     }
-
-}
 
 /**************************************************************************
  * 

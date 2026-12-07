@@ -26,6 +26,36 @@ void send_usart1_data(const uint8_t *pdata,uint8_t length)
    UART1_DMA_Disp_Send(pdata, length);
 }
 
+/****************************************************************************************************
+**
+*Function Name:static void selectLight(uint8_t index)
+*Function: UART2 transmit interrupt process ---4D 58 4C 53 32 30 32 
+*Input Ref: LED number 
+*Return Ref:NO
+*
+****************************************************************************************************/
+void SendData_PowerOnOff(uint8_t index)
+{
+	
+   //crc=0x55;
+	outputBuf[0]=0xA5; //display board head = 0xA5
+	outputBuf[1]= 0x01; //display device Number:is 0x01
+	outputBuf[2]=0x01; // command type = 0x01 ->power on or power off 
+	outputBuf[3]=index; // command order -> 01 - power on , 00- power off
+	outputBuf[4]=0x00; // data is length: 00 ->don't data 
+	outputBuf[5]=0xFE; // frame of end code -> 0xFE.
+	
+	outputBuf[6] = bcc_check(outputBuf,6);
+	transferSize=7;
+	send_usart1_data(outputBuf,transferSize);
+	// if(transferSize)
+	// {
+	// 	while(transOngoingFlag);
+	// 	transOngoingFlag=1;
+	// 	//HAL_UART_Transmit_IT(&huart1,outputBuf,transferSize);
+	// }
+	
+}
 
 /********************************************************************************
 	**

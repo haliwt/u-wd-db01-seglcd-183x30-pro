@@ -232,7 +232,7 @@ void System_Status_PowerOn(void)
    
   
             
-    works_interval_f = 0 ; // device_rest_f = 0;          // 退出休息模式
+    cycle_timer_t.wr_rest_ten_minutes_flag = 0 ; // device_rest_f = 0;          // 退出休息模式
 
 	gpro_t.connecting_wifi_flag =0;
     
@@ -276,7 +276,7 @@ void System_Status_PowerOff(void)
     gpro_t.seting_timer_flag = 0;
  
 
-	works_interval_f =0;
+	cycle_timer_t.wr_rest_ten_minutes_flag =0;
 
 
 	

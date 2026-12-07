@@ -86,7 +86,7 @@ extern uint8_t  key_input_temp_f;
 
 
 extern  uint8_t  wifi_app_timer_power_on_f;
-extern bool  works_interval_f;
+extern bool  cycle_timer_t.wr_rest_ten_minutes_flag;
 
 extern uint8_t  soft_version ;
 
@@ -96,6 +96,7 @@ extern uint8_t  soft_version ;
 
 
 
+void power_run_handler(void);
 
 
 
@@ -107,7 +108,7 @@ void works_two_hours_handler(void);
 
 void beep_power_sound(void);
 
-void power_on_off_handler(void);
+
 
 void Heat_Process(void);
 
