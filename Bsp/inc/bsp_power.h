@@ -23,35 +23,15 @@ extern "C" {
 
 extern uint8_t ptc_high_temperature_f;
 
-extern uint16_t current_temperature;
-
-extern uint16_t disp_temperature;
-extern uint16_t disp_timing_time;
-extern uint16_t disp_humidity;
-
-
-
-
 extern bool ptc_prohibit_off_f;
 
-
-
-extern uint16_t timing_is_reach_disptime;
-/*countdown timer  */
-
-
-
-extern uint8_t real_hours_counter;
-extern int8_t temporary_timer_hours;
-
 extern uint8_t soft_version;
-extern uint8_t humidity;
 
 extern uint8_t fan_warning_f;
 
 #define _NO_FAN_LOAD_CURRENT       50      //0.06A*0.67*4096/3.3   
 
-extern uint8_t  soft_version ;
+
 
 
 //wifi end 

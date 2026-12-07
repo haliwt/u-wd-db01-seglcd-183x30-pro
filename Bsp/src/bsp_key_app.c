@@ -26,7 +26,7 @@ typedef struct {
 } KeyHandler;
 
 
-static void disp_set_timer_timing_value_fun(void) ;
+//static void disp_set_timer_timing_value_fun(void) ;
 
 
 /*********************************************************************************

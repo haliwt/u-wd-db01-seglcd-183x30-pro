@@ -102,7 +102,7 @@ uint8_t  soft_version ;
 **************************************************************************/
 void power_run_handler(void)
 {
-     static uint8_t counter,send_data_f;
+     static uint8_t send_data_f;
      switch(gpro_t.g_power_flag){
 
 	 case 1:

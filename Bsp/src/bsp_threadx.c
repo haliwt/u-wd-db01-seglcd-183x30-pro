@@ -255,10 +255,10 @@ void tx_application_define(void *first_unused_memory)
     static uint16_t down_cnt = 0;
   //  static uint16_t power_cnt = 0;
 	
-	static uint16_t  plasma_cnt  =0 ;
-	static uint16_t  ptc_cnt =0;
-	static uint16_t  mouse_cnt = 0;
-	static uint16_t  ai_cnt = 0;
+	//static uint16_t  plasma_cnt  =0 ;
+	//static uint16_t  ptc_cnt =0;
+	//static uint16_t  mouse_cnt = 0;
+	//static uint16_t  ai_cnt = 0;
 
   //  const uint16_t LONG_PRESS_TIME = 40;   // 300 * 10ms = 3000ms
   

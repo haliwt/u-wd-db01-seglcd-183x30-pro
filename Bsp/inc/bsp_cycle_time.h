@@ -77,8 +77,9 @@ void CycleTimer_Process(void);
   * @param  now_tick_ms: 当前系统绝对时间戳 (毫秒)
   * @return 当前阶段剩余毫秒数
   */
-void CycleTimer_GetRemainingMs(Cycle_Timer_T *timer);
+//void CycleTimer_GetRemainingMs(Cycle_Timer_T *timer);
 
+void CycleTimer_Countdown_Works(Cycle_Timer_T *timer);
 
 
 

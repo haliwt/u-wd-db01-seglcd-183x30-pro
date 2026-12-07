@@ -87,7 +87,7 @@ void RCC_Configuration(void)
 // NVIC 初始化配置
 void NVIC_Configuration(void)
 {
-  LL_EXTI_InitTypeDef EXTI_InitStruct = {0};
+  //LL_EXTI_InitTypeDef EXTI_InitStruct = {0};
 
   NVIC_SetPriority(TIM6_LPTIM_IRQn, 0);
   NVIC_EnableIRQ(TIM6_LPTIM_IRQn);
