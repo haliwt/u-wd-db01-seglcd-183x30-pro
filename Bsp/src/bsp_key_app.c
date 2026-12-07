@@ -149,13 +149,14 @@ void plasma_key_handler(void)
             gpro_t.g_plasma_flag= false;
             SendData_Set_Command(0x03, 0x00);
 		    tx_thread_sleep(2);
-            LED_PLASMA_OFF();
+			gpro_t.g_plasma_flag =false;
+            //LED_PLASMA_OFF();
             //gpro_t.send_ack_cmd = check_ack_plasma_off;
         } else {
             gpro_t.g_plasma_flag= true;
             SendData_Set_Command(0x03, 0x01);
 			tx_thread_sleep(2);
-            LED_PLASMA_ON();
+            //LED_PLASMA_ON();
            // gpro_t.send_ack_cmd = check_ack_plasma_on;
         }
        
@@ -375,7 +376,7 @@ void mode_key_short_handler(void)
 			gpro_t.ui_time_mode = TIME_MODE_TIMER; 
 		
 			
-			display_time_hours_minutes_fun();
+			disp_fan_speed_and_time_handler();//display_time_hours_minutes_fun();
 
 			
 		}
@@ -387,7 +388,7 @@ void mode_key_short_handler(void)
 		   //don't display this AI icon.
 		  
 
-		   display_time_hours_minutes_fun();
+		   disp_fan_speed_and_time_handler();//display_time_hours_minutes_fun();
 
 
 		}
@@ -400,7 +401,7 @@ void mode_key_short_handler(void)
 			    //don't display this AI icon.
 				gpro_t.g_ai_flag= false;
 	   
-				display_time_hours_minutes_fun();
+				disp_fan_speed_and_time_handler();//display_time_hours_minutes_fun();
 			     
 
 		  

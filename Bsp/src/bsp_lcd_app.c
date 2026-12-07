@@ -382,13 +382,10 @@ static void works_timer_disp_numaber(void)
 
     case SETUP_TIMER:
         
-
-
-
     break;
 
 
-    case timer_time:
+    case TIME_MODE_TIMER:
  
 
            lcd_t.number5_low=(gpro_t.timer_time_minutes ) /10;
@@ -465,12 +462,7 @@ void power_off_disp_fan_run_handler(void)
 }
 /******************************************************/
 //optimaze codes
-static void set_lcd_numbers_from_value(uint8_t value) {
-    lcd_t.number1_low  = value / 10;
-    lcd_t.number1_high = lcd_t.number1_low;
-    lcd_t.number2_low  = value % 10;
-    lcd_t.number2_high = lcd_t.number2_low;
-}
+
 /**
 *@ brief :
 *@ parame:
@@ -561,8 +553,8 @@ void wifi_icon_blink_faster_handler(void)
         TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
         // 超时退出快闪
-        if (run_t.gTimer_wifi_connect_counter > 120) {
-            run_t.gTimer_wifi_connect_counter = 0;
+        if (gpro_t.gTimer_wifi_connect_counter > 120) {
+            gpro_t.gTimer_wifi_connect_counter = 0;
             gpro_t.wifi_led_fast_blink_flag = 0;
         }
     }

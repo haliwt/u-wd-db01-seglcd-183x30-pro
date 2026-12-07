@@ -7,8 +7,8 @@ static void handle_fan_warning_mode(void);
 static void handle_ptc_warning_mode(void);
 static void power_on_init_disp_time_numbers(void);
 static void works_timer_disp_numaber(void);
-
-
+static void counter_time_timing_fun(void);
+static void disp_timer_countdown(void);
 
 
 /**************************************************************************************
@@ -83,7 +83,7 @@ static void handle_timer_time_mode(void)
 	*
 	*
 *************************************************************************/
-void disp_timer_countdown(void)
+static void disp_timer_countdown(void)
 {
 
      if(gpro_t.timer_set_success_flag == true){
@@ -107,11 +107,12 @@ void disp_timer_countdown(void)
 			    gpro_t.timer_time_hours=0;
 				gpro_t.timer_time_minutes=0;
             
-                gpro_t.g_power_flag= false;
+                 gpro_t.g_power_flag= false; 
+				 gpro_t.off_step  = 0;
                  SendData_PowerOnOff(0); //send power off cmd to mainboard.WT.EDIT 2024.11.17
                  tx_thread_sleep(2); //WT.EDIT 2026.01.04
                 
-		         Power_Off_Fun();
+		         
 				 
 				 SendData_Set_Command(0x10,0); //turn off-> don't buzzer sound :mainboard.WT.EDIT 2026.01.04
                  tx_thread_sleep(2); //WT.EDIT 2026.01.04
@@ -254,19 +255,14 @@ static void disp_set_timer_timing_value_fun(void)
 
 static void handle_fan_warning_mode(void)
 {
-    fan_default_warning_fun();
-         if(run_t.ptc_warning == 1){
 
-             if(gpro_t.gTimer_fan_to_ptc_warning > 2){
+	if(ptc_high_temperature_f  == 1){
 
-                   gpro_t.gTimer_fan_to_ptc_warning = 0;
-               
+		gpro_t.ui_time_mode = PTC_WARNING;
 
-                 gpro_t.ui_time_mode = PTC_WARNING;
+	}
 
-            }
-
-         }
+         
 }
 /**
 * @brief 
@@ -278,18 +274,14 @@ static void handle_fan_warning_mode(void)
 static void handle_ptc_warning_mode(void)
 {
 
-     ptc_high_temp_warning_fun();
-         if(run_t.fan_warning == 1){
+    
+         if(fan_warning_f == 1){
 
-             if(gpro_t.gTimer_fan_to_ptc_warning > 2){
-
-                   gpro_t.gTimer_fan_to_ptc_warning = 0;
                
 
                gpro_t.ui_time_mode =FAN_WARNING;
 
-            }
-
+            
          }
 
    
@@ -365,6 +357,47 @@ static void works_timer_disp_numaber(void)
 
      }
 
+}
+
+
+/**
+* @brief 
+* @note // ====== 数码管显示 ======
+* @param
+* @return
+*/
+void disp_time_colon_fun(void)
+{
+     static uint8_t colon_flag;
+	 /* 冒号闪烁计数器（与上面独立，保持原行为） */
+    if (lcd_t.gTimer_colon_counter > 0) {
+        lcd_t.gTimer_colon_counter = 0;
+		
+		colon_flag = colon_flag ^ 0x01;
+   
+        gpro_t.disp_time_colon_flag = (colon_flag != 0) ? 1 : 0;
+
+		 /* 冒号根据全局标志显示/隐藏 */
+	     // colon_base = gpro_t.disp_time_colon_flag ? TIME_COLON : TIME_NO_COLON;
+         // TM1723_Write_Display_Data(0xCB,
+               //   gpro_t.disp_time_colon_flag + lcdNumber6_Low[lcd_t.number6_low] + lcdNumber7_High[lcd_t.number7_high]);
+    }
+
+	#if 0
+    if(gpro_t.send_cmd_0x19_waiting_ack ==1 && gpro_t.gTimer_waiting_ack > 1){
+	     gpro_t.gTimer_waiting_ack = 0;
+		 SendData_Set_Command(0x19,0x01); //两个小时休息 10分钟，到了。
+	     tx_thread_sleep(2);
+
+    }
+	else if(gpro_t.send_cmd_0x19_waiting_ack ==2 && gpro_t.gTimer_waiting_ack > 1){
+	     gpro_t.gTimer_waiting_ack = 0;
+		 SendData_Set_Command(0x19,0); //两个小时休息 10分钟，到了。
+	     tx_thread_sleep(2);
+
+    }
+	#endif 
+            	
 }
 
 

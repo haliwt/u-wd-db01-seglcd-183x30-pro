@@ -51,6 +51,7 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN includes */
+#include <stdbool.h>
 #include "gpio.h"
 
 /* USER CODE END includes */

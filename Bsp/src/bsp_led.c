@@ -22,27 +22,27 @@ void Breath_Led(void)
 
 	if(k<80){
 
-	POWER_ON_LED() ;//LED_POWER_ON();
+	LED_POWER_ON() ;//LED_POWER_ON();
 
 
 
 	}
     if(k>80 && k <120){
 
-	   POWER_OFF_LED() ; //LED_POWER_OFF();
+	   LED_POWER_OFF() ; //LED_POWER_OFF();
 
 	}
 	if(k>120 && k< 160){
 
 	  //POWER_TOGGLE();
-	  POWER_ON_LED() ;//LED_POWER_ON();
-	  POWER_OFF_LED() ; //LED_POWER_OFF();
-	  POWER_ON_LED() ;//LED_POWER_ON();
-	  POWER_OFF_LED() ; //LED_POWER_OFF();
-	  POWER_ON_LED() ;//LED_POWER_ON();
-	  POWER_OFF_LED() ; //LED_POWER_OFF();
-      POWER_ON_LED() ;//LED_POWER_ON();
-      POWER_OFF_LED() ; //LED_POWER_OFF();
+	  LED_POWER_ON() ;//LED_POWER_ON();
+	  LED_POWER_OFF() ; //LED_POWER_OFF();
+	  LED_POWER_ON() ;//LED_POWER_ON();
+	  LED_POWER_OFF() ; //LED_POWER_OFF();
+	  LED_POWER_ON() ;//LED_POWER_ON();
+	  LED_POWER_OFF() ; //LED_POWER_OFF();
+      LED_POWER_ON() ;//LED_POWER_ON();
+      LED_POWER_OFF() ; //LED_POWER_OFF();
 
 
 	}
@@ -64,7 +64,7 @@ void Breath_Led(void)
 *******************************************************************************************/  
 void Lcd_PowerOn_Fun(void)
 {
-    LED_POWER_ON();//POWER_ON_LED()	;//key of led turn On
+    LED_POWER_ON();//LED_POWER_ON()	;//key of led turn On
     LED_TIME_ON();
 	LCD_BACK_LIGHT_ON();
 	
@@ -85,7 +85,7 @@ void Lcd_PowerOff_Fun(void)
 void lcd_power_off_light_off(void)
 {
 
-	//POWER_OFF_LED()  ;
+	//LED_POWER_OFF()  ;
 	LED_TIME_OFF();
 	LCD_BACK_LIGHT_OFF();
     

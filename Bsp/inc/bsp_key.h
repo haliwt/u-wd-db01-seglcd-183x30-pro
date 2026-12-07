@@ -35,7 +35,7 @@ extern uint16_t key_time;
 
 
 
-void Key_Scan(void);
+//void Key_Scan(void);
 
 void System_Status_PowerOff(void) ;
 
@@ -45,16 +45,7 @@ void key_power_short_handler(void);
 
 
 
-void key_mode_short_handler(void);
 
-void key_mode_long_handler(void);
-
-//void key_up_short_handler(void);
-
-
-//void key_down_short_handler(void);
-
-void key_down_long_handler(void);
 
 
 #endif 

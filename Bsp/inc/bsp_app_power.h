@@ -7,6 +7,7 @@
 
 
 void display_timer_and_beijing_time_handler(void);
+void disp_time_colon_fun(void);
 
 
 #endif 

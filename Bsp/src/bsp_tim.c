@@ -20,7 +20,6 @@ void tim6_isr_hander(void)
 			if(++cnt100 >=10){ //10* 10 = 100ms .
 				cnt100 =0;
 				
-			    wifi_fast_led_state();
 	            if(++cnt1000> 9){ // 100ms *10 =1000ms=1s 
 					cnt1000 = 0;
 	

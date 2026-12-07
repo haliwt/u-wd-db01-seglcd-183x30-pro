@@ -20,17 +20,7 @@
 #include "adc.h"
 #include "gpio.h"
 #include "dma.h"
-
-
-
-
 #include "tx_api.h"
-
-
-
-
-
-
 
 //
 #include "bsp_power.h"
@@ -52,7 +42,7 @@
 #include "bsp_cycle_time.h"
 
 #include "bsp_lcd_app.h"
-#include "bsp_vershion.h"
+#include "bsp_version.h"
 
 #include "bsp_threadx.h"
 #include "bsp_wifi.h"
@@ -91,6 +81,8 @@ typedef struct _main_ref{
  uint8_t timer_time_hours ;
  uint8_t disp_time_hours;
  uint8_t disp_time_minutes;
+
+ bool wifi_app_timer_power_on_f;
  
 
 

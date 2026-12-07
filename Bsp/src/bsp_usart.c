@@ -193,7 +193,7 @@ void usart1_isr_callback_handler(uint8_t data)
 static void parse_cmd_or_data(uint8_t *pdata)
 {
    
-   static uint8_t ptc_set_wifi = 0xff;
+ //  static uint8_t ptc_set_wifi = 0xff;
    switch(pdata[2]){
 
    case 0:
@@ -256,8 +256,8 @@ static void parse_cmd_or_data(uint8_t *pdata)
 
 		 
 			gpro_t.connect_wifi_state = true;
-		    LED_WIFI_ON();
-		   	wifi_app_timer_power_on_f =1;
+		    //LED_WIFI_ON();
+		   	gpro_t.wifi_app_timer_power_on_f =1;
     
 		   	SendWifiData_Answer_Cmd(0x21,0x01);
 	        tx_thread_sleep(2);
@@ -298,7 +298,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
              tx_thread_sleep(1); 
 
 		     gpro_t.g_dry_flag = false;
-			 LED_DRY_OFF();
+			// LED_DRY_OFF();
        }
       break;
 
@@ -310,7 +310,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 		     if(cycle_timer_t.wr_rest_ten_minutes_flag==0){//two hours have a rest ten minutes .
 	            if(fan_warning_f  ==0 && ptc_high_temperature_f ==0){ //PTC warning flag
                     gpro_t.g_plasma_flag = true;
-					LED_PLASMA_ON();
+					//LED_PLASMA_ON();
                }
 			 }
 			SendWifiData_Answer_Cmd(0x03,0x01); //
@@ -323,7 +323,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 			tx_thread_sleep(1); 
 			  
 		    gpro_t.g_plasma_flag = false;
-			LED_PLASMA_OFF();
+			//LED_PLASMA_OFF();
 		  }
    
    
@@ -339,7 +339,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 			if(cycle_timer_t.wr_rest_ten_minutes_flag==0 && fan_warning_f  ==0 && ptc_high_temperature_f ==0){
 				
                gpro_t.g_mouse_flag = true;
-			   LED_MOUSE_ON();
+			  // LED_MOUSE_ON();
 			}
 			
 			SendWifiData_Answer_Cmd(0x04,0x01); //
@@ -351,7 +351,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 		   if(cycle_timer_t.wr_rest_ten_minutes_flag==0 && fan_warning_f  ==0 && ptc_high_temperature_f ==0){
 				
                gpro_t.g_mouse_flag = false;
-			   LED_MOUSE_OFF();
+			   //LED_MOUSE_OFF();
 			}
 			
 			SendWifiData_Answer_Cmd(0x04,0x0); //
@@ -412,14 +412,13 @@ static void parse_cmd_or_data(uint8_t *pdata)
 				 
 				 ptc_high_temperature_f  = 1;
 				 gpro_t.g_dry_flag = false;
-				 LED_DRY_OFF();
+			     gpro_t.ui_time_mode = PTC_WARNING;
+				 
 			 }
 			 else if(pdata[3] == 0x0){ //close
 	 
 				 ptc_high_temperature_f  = 0;
-				// gpro_t.g_dry_flag = true;
-				// LED_DRY_ON();   
-	 
+			
 	 
 		    }
 	 
@@ -430,6 +429,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 			  if(pdata[3] == 0x01){  //warning
 	 
 				fan_warning_f = 1;
+				gpro_t.ui_time_mode =FAN_WARNING;
 	         }
 			 else if(pdata[3] == 0x0){ //close
 	 

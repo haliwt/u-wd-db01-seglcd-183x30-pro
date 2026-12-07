@@ -24,14 +24,6 @@ typedef enum{
 
 static PTC_State ptc_state = PTC_STATE_OFF;
 
-typedef enum{
-
- 
-   FAN_WARNING= 0x80,
-   PTC_WARNING
-
-}WARNING_STATE;
-
 
 
 // --- 2. 定义分时任务控制结构体 ---
@@ -53,6 +45,11 @@ static void handler_disp_wifi_icon(void);
 
 static void handler_tx_version(void);
 
+static void set_lcd_numbers_from_value(uint8_t value) ;
+
+
+
+
 volatile uint8_t time_slot ;
 
 
@@ -70,7 +67,7 @@ TimeSharingTask_t g_tasks[] = {
 
 #define TASK_NUM (sizeof(g_tasks) / sizeof(TimeSharingTask_t))
 
-
+static void power_on_handler(void);
 static void power_off_breath_Led(void);
 
 
@@ -82,9 +79,16 @@ static void power_on_initial(void);
 static void power_on_cycle(void);
 static void set_temperature_compare_value_fun(void);
 
+static void power_off_handler(void);
 
 
 static uint8_t send_two_disp =0;
+
+uint8_t fan_warning_f;
+uint8_t ptc_high_temperature_f;
+bool ptc_prohibit_off_f;
+
+uint8_t  soft_version ;
 
 
 
@@ -121,8 +125,8 @@ void power_run_handler(void)
 		   gpro_t.first_ptc_on=0;
            power_off_handler();
 
-		   if(gpro_t.gTimer_send_data_counter > 1){ //new version 
-			 	 gpro_t.gTimer_send_data_counter =0;
+		   if(gpro_t.gTimer_disp_mode_switch > 4){ //new version 
+			 	 gpro_t.gTimer_disp_mode_switch =0;
 				 SendData_Set_Command(0xF0,0x02);//software version is "2"
 				 tx_thread_sleep(2);
 
@@ -155,7 +159,7 @@ void power_run_handler(void)
 	*@param:
 	*@retval:
 */
-void power_on_handler(void)
+static void power_on_handler(void)
 {
 
 
@@ -469,7 +473,7 @@ static void power_on_ref_init(void)
 {
 
      gpro_t.off_step=0;
-     if(wifi_app_timer_power_on_f == 0){
+     if(gpro_t.wifi_app_timer_power_on_f == 0){
 
     	
     	gpro_t.g_plasma_flag=1;
@@ -564,7 +568,7 @@ static void display_lcd_Icon_init(void)
  *Return Ref:
  * 
 *****************************************************************************/
-void power_off_handler(void)
+static void power_off_handler(void)
 {
     static uint8_t fan_run_one_minute_flag ;
       switch(gpro_t.off_step){
@@ -573,15 +577,18 @@ void power_off_handler(void)
 		 gpro_t.on_step=0;
         //cp_end 
          gpro_t.set_up_temperature_value =40;//WT.EDIT 2025.01.15
-         wifi_app_timer_power_on_f =0;//WT.EDIT 2025.01.15
+         gpro_t.wifi_app_timer_power_on_f =0;//WT.EDIT 2025.01.15
    
         Lcd_PowerOff_Fun();
       
-        Power_Off_Fun();
-    
-
         LED_TIME_OFF();
         LED_POWER_OFF();
+
+		gpro_t.g_ai_flag= false;
+		 gpro_t.g_plasma_flag= false;
+		 gpro_t.g_dry_flag= false;
+		 gpro_t.g_mouse_flag = false;
+	     gpro_t.disp_wind_speed_grade =100;	
 
       
         gpro_t.timer_time_hours =0;
@@ -598,7 +605,7 @@ void power_off_handler(void)
 
         gpro_t.disp_wind_speed_grade =100;	
 
-        wifi_app_timer_power_on_f =0;
+        gpro_t.wifi_app_timer_power_on_f =0;
 	
 	   
 		if(lcd_t.display_beijing_time_flag == 0 ){
@@ -607,8 +614,15 @@ void power_off_handler(void)
 		 gpro_t.disp_time_hours=0;
 	     gpro_t.disp_time_minutes=0;
 		 }
-		 fan_run_one_minute_flag  =1;
-		 gpro_t.gTimer_disp_mode_switch =0;
+
+		 if(fan_run_one_minute_flag==0){
+		    gpro_t.gTimer_disp_mode_switch =70 ;
+
+		 }
+		 else{
+		     fan_run_one_minute_flag  =1;
+		     gpro_t.gTimer_disp_mode_switch =0;
+		 }
 
          gpro_t.off_step = 1;
      break;
@@ -628,15 +642,16 @@ void power_off_handler(void)
 	      LCD_BACK_LIGHT_ON();
 	      LCD_Display_Wind_Icon_Handler();
      }
-	 else if(gpro_t.gTimer_disp_mode_switch  > 59){
+	 else if(gpro_t.gTimer_disp_mode_switch  > 59 ){
            gpro_t.gTimer_disp_mode_switch=0;
-       
+		   
+            fan_run_one_minute_flag ++ ;
 		   Lcd_PowerOff_Fun();
 		 
 		   if(lcd_t.display_beijing_time_flag == 0 ){
 
 			 gpro_t.gTimer_timing_seconds_counter=0;
-			 gpro_t.gTimer_timing_seconds_counter
+		
 			 gpro_t.disp_time_hours=0;
 		     gpro_t.disp_time_minutes=0;
 
@@ -652,24 +667,7 @@ void power_off_handler(void)
     
 }
 
-/************************************************************************
-	*
-	*Function Name: static void Power_Off_Fun(void)
-	*
-	*
-	*
-	*
-************************************************************************/
- void Power_Off_Fun(void)
-{
-	 gpro_t.g_ai_flag= false;
-	 gpro_t.g_plasma_flag= false;
-	 gpro_t.g_dry_flag= false;
-	 gpro_t.g_mouse_flag = false;
-     gpro_t.disp_wind_speed_grade =100;	
-		
-		
-} 
+
 
 /************************************************************************
 	*
@@ -694,6 +692,15 @@ static void power_off_breath_Led(void)
 *@notice :
 *@param:
 **/
+static void set_lcd_numbers_from_value(uint8_t value) 
+{
+    lcd_t.number1_low  = value / 10;
+    lcd_t.number1_high = lcd_t.number1_low;
+    lcd_t.number2_low  = value % 10;
+    lcd_t.number2_high = lcd_t.number2_low;
+}
+
+
 
 
 

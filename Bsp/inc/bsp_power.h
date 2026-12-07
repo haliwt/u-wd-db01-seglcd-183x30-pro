@@ -38,61 +38,32 @@ extern bool ptc_prohibit_off_f;
 
 extern uint16_t timing_is_reach_disptime;
 /*countdown timer  */
-extern int8_t setting_timing_hour;
+
 
 
 extern uint8_t real_hours_counter;
 extern int8_t temporary_timer_hours;
 
-
-
-
-
-
-
-
-extern uint8_t fan_open_f;
-extern uint8_t fan_speed_level;
-
-
-
-
-
-//
 extern uint8_t soft_version;
-
-
-
 extern uint8_t humidity;
-
-
-
 
 extern uint8_t fan_warning_f;
 
 #define _NO_FAN_LOAD_CURRENT       50      //0.06A*0.67*4096/3.3   
-
-
-//peripheral 
-extern uint8_t key_be_pressed_f;
-extern uint8_t disp_set_hours_time_f;
-extern uint8_t  key_input_temp_f;
-
-
-
-
-
-//wifi ref
-
-
-extern  uint8_t  wifi_app_timer_power_on_f;
-extern bool  cycle_timer_t.wr_rest_ten_minutes_flag;
 
 extern uint8_t  soft_version ;
 
 
 //wifi end 
 
+
+typedef enum{
+
+ 
+   FAN_WARNING= 0x80,
+   PTC_WARNING
+
+}WARNING_STATE;
 
 
 
