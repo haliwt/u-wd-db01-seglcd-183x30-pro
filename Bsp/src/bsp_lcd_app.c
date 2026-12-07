@@ -107,7 +107,7 @@ static void display_lowbit_lunmber4_reg0xc9_handler(void)
  void disp_kill_dry_ster_temperature_humidity_hanlder(void)
 {
 
-    static uint8_t temp_value =0xff;
+   // static uint8_t temp_value =0xff;
 
 
     if(gpro_t.set_temperature_special_flag == false){
@@ -160,7 +160,7 @@ void dsiplay_numbers_one_to_four_fun(void)
    T5= 0x04;
    T6= 0x08;
 
-	if(gpro_t.g_dry_flag == 1 &&  gpro_t.g_plasma_flag ==1 && (gpro_t.g_mouse_flag ==1 )){//1
+	if(gpro_t.g_dry_flag == true &&  gpro_t.g_plasma_flag == true && (gpro_t.g_mouse_flag == true)){//1
 	
 			 //TM1723_Write_Display_Data(0xC2, ((T3+T4+T5+T6) +lcdNumber1_High[lcd_t.number1_high]));
 			TM1723_Write_Display_Data(0xC2,((0X01+DRY_Symbol+KILL_Symbol+BUG_Symbol)+lcdNumber1_High[lcd_t.number1_high])&0xff);
@@ -182,7 +182,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 			 TM1723_Write_Display_Data(0xC5, (WIFI_Symbol + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 		    }
 		}
-		else if(gpro_t.g_dry_flag == 0 && gpro_t.g_plasma_flag ==1 && gpro_t.g_mouse_flag ==1){//2
+		else if(gpro_t.g_dry_flag == false && gpro_t.g_plasma_flag == true && gpro_t.g_mouse_flag == true){//2
 	
 		   T4=0;
 		  // TM1723_Write_Display_Data(0xC2, ((T3+T4+T5+T6) +lcdNumber1_High[lcd_t.number1_high]));
@@ -513,24 +513,13 @@ void disp_temp_humidity_wifi_icon_handler(void)
 
    if(gpro_t.gTimer_key_temp_timing >= 3 && gpro_t.set_temperature_special_flag == true){
 	      gpro_t.gTimer_key_temp_timing =0;
-		  
+		  gpro_t.set_temperature_special_flag  = false;
 
-	     gpro_t.set_temperature_special_flag  = false;
-         number_blink_times = 20;
-	     //return ;
+	      return ;
 
 	}
-
-	if(gpro_t.set_temperature_special_flag == true){
-		
-		direct_temperature_compraison_handler();
-
-		return ;
-
-	}
-
-         number_blink_times++;
-	     if(number_blink_times > 10){ //20ms * 10 =300ms 
+      number_blink_times++;
+	  if(number_blink_times > 10){ //20ms * 10 =300ms 
 		 	number_blink_times=0;
 		    disp_kill_dry_ster_temperature_humidity_hanlder();
 	     }
@@ -538,7 +527,12 @@ void disp_temp_humidity_wifi_icon_handler(void)
 
 }
 
-
+/**
+*	@brief  
+*   @note
+*   @param
+*   @return 
+*/
 void wifi_icon_blink_faster_handler(void)
 {
     static uint8_t wifi_flag=1;

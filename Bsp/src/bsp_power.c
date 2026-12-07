@@ -170,28 +170,23 @@ static void power_on_handler(void)
 		//✨   //【新增：紧急事件拦截响应】✨
 		//如果按键任务设置完温度，将 g_pro.g_immediate_heat_f 置为 1
 
-		if(gpro_t.time_10ms_f ==1 &&  ptc_high_temperature_f == 0 && fan_warning_f ==0){
+		if(gpro_t.time_10ms_f ==1 && gpro_t.direct_compare_temp_flag == true &&ptc_high_temperature_f == 0 && fan_warning_f ==0){
 			gpro_t.time_10ms_f=0;
-			if( gpro_t.direct_compare_temp_flag == true )
-			{
-			    gpro_t.direct_compare_temp_flag = 0; // 立即清除触发标志，防止重复执行
+		
+			gpro_t.direct_compare_temp_flag = false; // 立即清除触发标志，防止重复执行
 
 			// 强制、立刻执行一次加热控制函数
 			// 确保底层硬件（如继电器、PWM、PTC）在 20ms 内得到响应
+			set_lcd_numbers_from_value(gpro_t.set_up_temperature_value);
 			
-              //TM1639_Write_2bit_SetUp_TempData(gpro_t.set_temperature_decade_value, gpro_t.set_temperature_unit_value, 0);
-	        // direct_temperature_compraison_handler();
-	         set_lcd_numbers_from_value(gpro_t.set_up_temperature_value);
-          
-             disp_kill_dry_ster_temperature_humidity_hanlder();
+			if(gpro_t.set_temperature_special_flag == true){
+		
+		        direct_temperature_compraison_handler();
+                return ;
+              }
+			   disp_kill_dry_ster_temperature_humidity_hanlder();
 
-			 //direct_comparison_temp(); //WT.EDIT 2026-11-16
-			 
 			}
-
-			
-		 
-		}
 		power_on_cycle();
      }
 

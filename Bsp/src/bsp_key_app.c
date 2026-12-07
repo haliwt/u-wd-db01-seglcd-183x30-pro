@@ -75,7 +75,7 @@ void adjust_timer_minutes(int8_t delta_min)
 	if(gpro_t.timer_time_hours > 24){
          gpro_t.timer_time_hours =24;
    	}
-	else if (gpro_t.timer_time_hours < 0){
+	else if (gpro_t.timer_time_hours == 0){
         gpro_t.timer_time_hours = 0 ;  // 循环处理负值
     }
 
@@ -327,7 +327,8 @@ void direct_temperature_compraison_handler(void)
 	if(gpro_t.set_up_temperature_value > gpro_t.dht11_temperature_value){
  
 	   gpro_t.g_dry_flag = true; //gpro_t.gPtc=1;
-	   //LED_DRY_ON();
+	   ptc_prohibit_off_f = false;
+	
 	   SendData_Set_Command(0x23,1);
 	   tx_thread_sleep(2);
 	
@@ -337,7 +338,7 @@ void direct_temperature_compraison_handler(void)
 
 		gpro_t.g_dry_flag =false;//gpro_t.gPtc =0 ;//gctl_t.g_dry_flag =0;
 
-		//LED_DRY_OFF();//PTC_SetLow();
+
 	    SendData_Set_Command(0x23,0);
 	    tx_thread_sleep(2);
 
