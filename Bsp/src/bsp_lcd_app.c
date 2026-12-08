@@ -39,7 +39,7 @@ static inline void set_wifi_icon(uint8_t symbol, uint8_t flag, uint8_t wifi_num_
 void wifi_icon_no_wifi_handler(void)
 {
    // uint8_t wifi_num_val = lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high];
-	static uint8_t wifi_flag;
+	static bool wifi_flag;
     uint8_t wifi_base;
     // 已连接状态
     if (gpro_t.connect_wifi_state ==  true) {
@@ -53,8 +53,8 @@ void wifi_icon_no_wifi_handler(void)
     if (gpro_t.wifi_led_fast_blink_flag == false &&  gpro_t.connecting_wifi_flag == false) {
         // 慢闪逻辑
 
-		if(lcd_t.gTimer_wifi_500ms > 99){
-            lcd_t.gTimer_wifi_500ms=0;
+		if(gpro_t.gTimer_wifi_10ms > 99){
+            gpro_t.gTimer_wifi_10ms=0;
 			wifi_flag = !wifi_flag ;
 			}
 
@@ -79,14 +79,6 @@ static void display_lowbit_lunmber4_reg0xc9_handler(void)
 
    }
 }
-
-
-/**
-*	@brief 
-*   @note
-*   @param
-*   @return 
-*/
 
 /**
 *	@brief 
@@ -256,7 +248,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 		   //TM1723_Write_Display_Data(0xC2, ((T3+T4+T5+T6) +lcdNumber1_High[lcd_t.number1_high]));
 		   TM1723_Write_Display_Data(0xC2,((0X01+BUG_Symbol)+lcdNumber1_High[lcd_t.number1_high])&0xff);
 		   
-		if(gpro_t.g_ai_flag==1 ){
+		if(gpro_t.g_ai_flag== true ){
 			   TM1723_Write_Display_Data(0xC3,((AI_Symbol+lcdNumber1_Low[lcd_t.number1_low])+lcdNumber2_High[lcd_t.number2_high]) & 0xff);//display  "AI icon
 			}
 			else{
@@ -264,7 +256,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 			}
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
-		    if(gpro_t.connect_wifi_state == 0 ){
+		    if(gpro_t.connect_wifi_state == false ){
            		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
@@ -327,7 +319,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 			//	TM1723_Write_Display_Data(0xC2, ((T3+T4+T5+T6) +lcdNumber1_High[lcd_t.number1_high]));
 	
 			TM1723_Write_Display_Data(0xC2,((0X01)+lcdNumber1_High[lcd_t.number1_high])&0xff);
-		   if(gpro_t.g_ai_flag==1){
+		   if(gpro_t.g_ai_flag== true){
 			   TM1723_Write_Display_Data(0xC3,((AI_Symbol+lcdNumber1_Low[lcd_t.number1_low])+lcdNumber2_High[lcd_t.number2_high]) & 0xff);//display  "AI icon
 			}
 			else{
@@ -335,7 +327,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 			}
 		
 			TM1723_Write_Display_Data(0xC4,(0x01+lcdNumber2_Low[lcd_t.number2_low]+lcdNumber3_High[lcd_t.number3_high])&0xff);//display "t,c"
-		    if(gpro_t.connect_wifi_state == 0 ){
+		    if(gpro_t.connect_wifi_state == false ){
            		TM1723_Write_Display_Data(0xC5, (gpro_t.connect_wifi_state + (lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high])) & 0xff);
 
 		    }
@@ -422,8 +414,8 @@ void power_off_disp_fan_run_handler(void)
 
    static uint8_t  blink_flag ;
    
-	if(lcd_t.gTimer_fan_10ms >40){
-         lcd_t.gTimer_fan_10ms=0;
+	if(gpro_t.gTimer_fan_10ms >40){
+         gpro_t.gTimer_fan_10ms=0;
 
 	     blink_flag = !blink_flag;
 	
@@ -539,8 +531,8 @@ void wifi_icon_blink_faster_handler(void)
      // 未连接状态
     if (gpro_t.wifi_led_fast_blink_flag == 1 && gpro_t.connect_wifi_state == 0) {
 		// 快闪逻辑
-        if(lcd_t.gTimer_wifi_500ms > 9){//10*14=140ms
-            lcd_t.gTimer_wifi_500ms=0;
+        if(gpro_t.gTimer_wifi_10ms > 9){//10*14=140ms
+            gpro_t.gTimer_wifi_10ms=0;
 			wifi_flag = !wifi_flag ;
 		}
         gpro_t.connect_wifi_state = wifi_flag ? WIFI_Symbol : WIFI_NO_Symbol;
@@ -609,13 +601,30 @@ void display_not_ai_timer_mode(void)
 
     break;
 
-     }
+}
 
-     
+/**
+*
+*@brief 
+*@notice
+*@param
+*@return 
+**/
+static void donot_disp_T13_icon_fan_speed_level(void)
+{
+	if(gpro_t.disp_wind_speed_grade >66){
+		TM1723_Write_Display_Data(0xCE,(lcdNumber8_Low[lcd_t.number8_low]+ WIND_SPEED_FULL) & 0xff);
+	}
+	else if(gpro_t.connect_wifi_state ==1){ //WT.EDIT 2025.04.16 the logic is not rigorous
+		if(gpro_t.disp_wind_speed_grade >33 && gpro_t.disp_wind_speed_grade <67){
+			TM1723_Write_Display_Data(0xCE,(lcdNumber8_Low[lcd_t.number8_low]+WIND_SPEED_TWO) & 0xff);
 
-
-//	power_on_init_disp_time_numbers();
-
+		}
+		else if(gpro_t.disp_wind_speed_grade <34){
+			TM1723_Write_Display_Data(0xCE,(lcdNumber8_Low[lcd_t.number8_low]+WIND_SPEED_ONE) & 0xff);
+			}
+		}
+	}
 
 }
 

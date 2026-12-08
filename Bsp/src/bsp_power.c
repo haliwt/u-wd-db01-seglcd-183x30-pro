@@ -44,23 +44,18 @@ static void handler_disp_fan_leaf(void);
 static void handler_disp_wifi_icon(void);
 
 static void handler_tx_version(void);
-
-static void set_lcd_numbers_from_value(uint8_t value) ;
-
-
-
-
-volatile uint8_t time_slot ;
+static void handler_lcd_backlight(void);
 
 
 // --- 4. 初始化分时任务表 ---
 TimeSharingTask_t g_tasks[] = {
-    {0, 28,          handler_disp_temp_humidity_value},//10ms*33= 330ms
-    {0, 16,          handler_disp_beijing_time},
+    {0, 28,          handler_disp_temp_humidity_value},//10ms*28= 280ms
+    {0, 160,         handler_disp_beijing_time},
     {0, 340,         handler_set_temperature},
-    {0, 320,         handler_works_hours},
+    {0, 420,         handler_works_hours},
     {0, 10,          handler_disp_fan_leaf},//10ms*10 =100ms
     {0, 98,          handler_disp_wifi_icon},
+    {0, 600,         handler_lcd_backlight}
     
   
 };
@@ -80,12 +75,13 @@ static void power_on_cycle(void);
 static void set_temperature_compare_value_fun(void);
 
 static void power_off_handler(void);
+static void set_lcd_numbers_from_value(uint8_t value) ;
 
 
 static uint8_t send_two_disp =0;
 
-uint8_t fan_warning_f;
-uint8_t ptc_high_temperature_f;
+bool fan_warning_f;
+bool ptc_high_temperature_f;
 bool ptc_prohibit_off_f;
 
 uint8_t  soft_version ;
@@ -102,10 +98,10 @@ uint8_t  soft_version ;
 **************************************************************************/
 void power_run_handler(void)
 {
-     static uint8_t send_data_f;
+   
      switch(gpro_t.g_power_flag){
 
-	 case 1:
+	 case 1://power on
 	 	  
           
            power_on_handler();
@@ -116,39 +112,11 @@ void power_run_handler(void)
        
 	 break;
 	 
-	 case 0:
+	 case 0: //power off
           
+         power_off_handler();
 
-         
-		   gpro_t.works_dispTime_minutes=0; //WT.EDIT 2025.10.30
-		   cycle_timer_t.wr_rest_ten_minutes_flag=0;
-		   gpro_t.first_ptc_on=0;
-           power_off_handler();
-
-		   if(gpro_t.gTimer_disp_mode_switch > 4){ //new version 
-			 	 gpro_t.gTimer_disp_mode_switch =0;
-				 SendData_Set_Command(0xF0,0x02);//software version is "2"
-				 tx_thread_sleep(2);
-
-           }
-
-			
-	         if(lcd_t.gTimer_colon_counter > 1 ){
-					lcd_t.gTimer_colon_counter  =0;
-					send_data_f = send_data_f ^ 0x01;
-			        if(send_data_f){
-						SendData_Set_Command(0x11,1); //mainboard.WT.EDIT 2026.04.23
-						tx_thread_sleep(2); //WT.EDIT 2026.01.04
-			        }
-				    else{
-			        SendData_Set_Command(0xF0,0x02);//software version is "2"
-					tx_thread_sleep(2);
-				    }
-	 
-			  }
-
-       
-	 break;
+     break;
 
      }
 }
@@ -178,15 +146,10 @@ static void power_on_handler(void)
 			// 强制、立刻执行一次加热控制函数
 			// 确保底层硬件（如继电器、PWM、PTC）在 20ms 内得到响应
 			set_lcd_numbers_from_value(gpro_t.set_up_temperature_value);
-			
-			if(gpro_t.set_temperature_special_flag == true){
-		
-		        direct_temperature_compraison_handler();
-                return ;
-              }
-			   disp_kill_dry_ster_temperature_humidity_hanlder();
+			direct_temperature_compraison_handler();
+            disp_kill_dry_ster_temperature_humidity_hanlder();
 
-			}
+		}
 		power_on_cycle();
      }
 
@@ -205,19 +168,9 @@ static void power_on_initial(void)
    switch(gpro_t.on_step){
 
       case 0:
-	  	  gpro_t.off_step = 0;
+	  	  
           power_on_ref_init();
-	      gpro_t.set_temperature_special_flag=0;
-          gpro_t.on_step =1;
-          gpro_t.gTimer_timer_seconds_counter=0;
-		  gpro_t.works_dispTime_minutes=0;
-		  cycle_timer_t.wr_rest_ten_minutes_flag=0;
-         gpro_t.set_up_temperature_value=40; //WT.EDIT 2025.01.15
-         gpro_t.first_set_ptc_on =0;
-	     gpro_t.on_step =1;
-
-   
-
+	      gpro_t.on_step =1;
       break;
 
 	  case 1:
@@ -234,6 +187,7 @@ static void power_on_initial(void)
 		 	dsiplay_numbers_one_to_four_fun();
 
 		 disp_time_four_numbers_init();
+		 
 
 #if 1	
         boot_tick = tx_time_get();
@@ -242,7 +196,7 @@ static void power_on_initial(void)
 		     g_tasks[i].last_tick = boot_tick;
 		}
 #endif 
-		 
+		 gpro_t.gTimer_timing_seconds_counter=0;
 		 gpro_t.on_step =0xfe;
 
 		 break;
@@ -330,7 +284,7 @@ static void handler_set_temperature(void)
 static void handler_works_hours(void)
 {
     
-   CycleTimer_Countdown_Works(&cycle_timer_t);
+   works_two_hours_handler(&cycle_timer_t);
 }
 /*
 	*@brief :
@@ -342,14 +296,44 @@ static void handler_disp_fan_leaf(void)
 	disp_fan_leaf_run_icon();
   
 }
-
+/*
+	*@brief :
+	*@param:
+	*@retval:
+*/
 static void handler_disp_wifi_icon(void)
 {
 	wifi_icon_no_wifi_handler();
 	handler_tx_version();
 
 }
+/*
+	*@brief :
+	*@param:
+	*@retval:
+*/
 
+static void handler_lcd_backlight(void)
+{
+      if(gpro_t.auto_lcd_backlight_flag == true){
+
+	        if(gpro_t.gTimer_auto_backlight_counter > 9){
+				 gpro_t.gTimer_auto_backlight_counter =0;
+				 gpro_t.lcd_backlight_off_flag = true;
+                 LCD_BACK_LIGHT_OFF();
+				  LED_TIME_OFF();
+                     
+			}
+            
+	   }
+	   else{
+	         LCD_BACK_LIGHT_ON();
+			 LED_TIME_ON();
+
+      }  
+	
+
+}
 /*
 	*@brief :
 	*@param:
@@ -377,12 +361,6 @@ static void handler_tx_version(void)
 
 }
 
-/*
-	*@brief :
-	*@param:
-	*@retval:
-*/
-
 /************************************************************************************************
 *
 *Function Name:void set_temperature_compare_value_fun(void)
@@ -396,8 +374,12 @@ static void set_temperature_compare_value_fun(void)
    // static uint8_t counter;
 	uint8_t target_temp,real_temp;
 
-	if(fan_warning_f ==1 || ptc_high_temperature_f ==1 || gpro_t.g_manual_shutoff_dry_flag == 1\
-		|| gpro_t.set_temperature_special_flag ==1)return ;
+	if(fan_warning_f ==1 || ptc_high_temperature_f ==1 || ptc_prohibit_off_f == true\
+		|| gpro_t.set_temperature_special_flag == true){
+
+		return ;
+
+	}
 
 
 	real_temp = gpro_t.dht11_temperature_value;//gpro_t.temp_real_value;
@@ -425,7 +407,7 @@ static void set_temperature_compare_value_fun(void)
 
 			if(real_temp < target_temp){
 
-			   if(gpro_t.g_manual_shutoff_dry_flag==0){
+			   if(ptc_prohibit_off_f==0){
 				   gpro_t.g_dry_flag = 1;
 					//LED_DRY_ON();
 				   ptc_state = PTC_STATE_ON ;
@@ -439,10 +421,9 @@ static void set_temperature_compare_value_fun(void)
 		else{
 			if(real_temp < (target_temp -2)){
 
-			  if(gpro_t.g_manual_shutoff_dry_flag==0){
+			  if(ptc_prohibit_off_f==0){
 
 				gpro_t.g_dry_flag = 1;
-				//LED_DRY_ON();
 		   
 				ptc_state = PTC_STATE_ON ;
 			   SendData_Set_Command(0x22,1);
@@ -457,8 +438,6 @@ static void set_temperature_compare_value_fun(void)
 	}
 }
 
-
-
 /*
 	*@brief :
 	*@param:
@@ -467,66 +446,54 @@ static void set_temperature_compare_value_fun(void)
 static void power_on_ref_init(void)
 {
 
-     gpro_t.off_step=0;
-     if(gpro_t.wifi_app_timer_power_on_f == 0){
+	gpro_t.off_step=0;
 
-    	
-    	gpro_t.g_plasma_flag=1;
-    	gpro_t.g_dry_flag =1;
-    	gpro_t.g_mouse_flag =1;
-    
-    }
-	 gpro_t.g_ai_flag =1; //WT.EDIT 2022.09.01
-    
-	 gpro_t.gTimer_timing_seconds_counter=0;
+	gpro_t.set_temperature_special_flag=0;
+	
 
-	 gpro_t.timer_time_hours =0;
-	 gpro_t.timer_time_minutes =0;
+	cycle_timer_t.wr_rest_ten_minutes_flag=0;
+	
+	gpro_t.first_set_ptc_on =0;
+	gpro_t.auto_lcd_backlight_flag = true;
+	
+
+	if(gpro_t.wifi_app_timer_power_on_f == 0){
+
+		gpro_t.g_plasma_flag= true;
+		gpro_t.g_dry_flag = true;
+		gpro_t.g_mouse_flag = true;
+
+	}
+	gpro_t.g_ai_flag = true; //WT.EDIT 2022.09.01
+
+    //timer time init ref
+	gpro_t.gTimer_timing_seconds_counter=0;
+
+	gpro_t.timer_time_hours =0;
+	gpro_t.timer_time_minutes =0;
 
 
-	 
-      gpro_t.disp_wind_speed_grade =100;//WT.EDIT 2025.04.16
-       gpro_t.set_up_temperature_value=40; //WT.EDIT 2025.04.16
-      if(gpro_t.connect_wifi_state ==0){
+	gpro_t.disp_wind_speed_grade =100;//WT.EDIT 2025.04.16
+	gpro_t.set_up_temperature_value=40; //WT.EDIT 2025.04.16
 
-		 gpro_t.gTimer_timing_seconds_counter=0;
-		 gpro_t.disp_time_hours=0;
-	     gpro_t.disp_time_minutes=0;
+	if(gpro_t.connect_wifi_state ==0){
 
-      }
-	  else if(gpro_t.connect_wifi_state ==1 && lcd_t.display_beijing_time_flag==0){
-	          gpro_t.gTimer_timing_seconds_counter=0;
-			  gpro_t.disp_time_hours=0;
-			  gpro_t.disp_time_minutes=0;
+		gpro_t.gTimer_timing_seconds_counter=0;
+		gpro_t.disp_time_hours=0;
+		gpro_t.disp_time_minutes=0;
 
-      }
-      CycleTimer_Init();
-      LCD_BACK_LIGHT_ON();
-	  LED_POWER_ON();
-	  LED_TIME_ON() ;
+	}
+	else if(gpro_t.connect_wifi_state ==1 && gpro_t.display_beijing_time_flag==0){
+		gpro_t.gTimer_timing_seconds_counter=0;
+		gpro_t.disp_time_hours=0;
+		gpro_t.disp_time_minutes=0;
+
+	}
+	CycleTimer_Init();
+	LCD_BACK_LIGHT_ON();
+	LED_POWER_ON();
+	LED_TIME_ON() ;
      
-
-
-    
-}
-
-
-
-/**************************************************************************
- * 
- *Function Name:void power_key_long_fun(void)
- *Function:
- *Input Ref:
- *Return Ref:
- * 
-*****************************************************************************/
-void power_key_long_fun(void)
-{
-    
-    gpro_t.connect_wifi_state =0;
-    gpro_t.gTimer_wifi_connect_counter=0;
-   
-  
 }
 /**************************************************************************
  * 
@@ -592,23 +559,18 @@ static void power_off_handler(void)
         fan_warning_f=0;
         ptc_high_temperature_f = 0;
 		
-
-        gpro_t.g_ai_flag =0; //WT.EDIT 2022.09.01
-        gpro_t.g_plasma_flag=0;
-        gpro_t.g_dry_flag =0;
-        gpro_t.g_mouse_flag =0;
-
-        gpro_t.disp_wind_speed_grade =100;	
-
-        gpro_t.wifi_app_timer_power_on_f =0;
+         gpro_t.wifi_app_timer_power_on_f =0;
 	
 	   
-		if(lcd_t.display_beijing_time_flag == 0 ){
+		if(gpro_t.display_beijing_time_flag == 0 ){
 
 		 gpro_t.gTimer_timing_seconds_counter=0;
 		 gpro_t.disp_time_hours=0;
 	     gpro_t.disp_time_minutes=0;
 		 }
+
+		 cycle_timer_t.wr_rest_ten_minutes_flag= false;
+		  gpro_t.first_ptc_on=0;
 
 		 if(fan_run_one_minute_flag==0){
 		    gpro_t.gTimer_disp_mode_switch =70 ;
@@ -640,21 +602,28 @@ static void power_off_handler(void)
 	 else if(gpro_t.gTimer_disp_mode_switch  > 59 ){
            gpro_t.gTimer_disp_mode_switch=0;
 		   
-            fan_run_one_minute_flag ++ ;
+            fan_run_one_minute_flag =2 ;
 		   Lcd_PowerOff_Fun();
 		 
-		   if(lcd_t.display_beijing_time_flag == 0 ){
+		   if(gpro_t.display_beijing_time_flag == 0){
 
 			 gpro_t.gTimer_timing_seconds_counter=0;
 		
 			 gpro_t.disp_time_hours=0;
 		     gpro_t.disp_time_minutes=0;
+            }
+
+	  }
 
 
-			 
-		   	}
+	   if(gpro_t.gTimer_time_colon > 2){ //new version 
+			 	 gpro_t.gTimer_time_colon =0;
+				 SendData_Set_Command(0xF0,0x02);//software version is "2",of couse is outside has display board
+				 tx_thread_sleep(2);
 
-	}
+        }
+
+			
 	break;
 
 

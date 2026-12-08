@@ -25,6 +25,8 @@
 
 #define KEY_AI_LONG        (1UL << 12)
 
+#define COM_KEY_LONG       (1UL << 13)
+
 
 
 /***********************************************************************************************************
@@ -253,6 +255,7 @@ void tx_application_define(void *first_unused_memory)
     static uint16_t mode_cnt = 0;
     static uint16_t up_cnt = 0;
     static uint16_t down_cnt = 0;
+	static uint16_t com_cnt  =0 ;
   //  static uint16_t power_cnt = 0;
 	
 	//static uint16_t  plasma_cnt  =0 ;
@@ -266,7 +269,7 @@ void tx_application_define(void *first_unused_memory)
  
    while(1){
 
-   #if 1
+  
 	// 物理层扫描
     if(POWER_KEY_VALUE()== KEY_DOWN){ //power key
 		  power_cnt++;
@@ -297,7 +300,7 @@ void tx_application_define(void *first_unused_memory)
         mode_cnt = 0;
 
 	}
-    else if (ADD_KEY_VALUE()== KEY_DOWN && gpro_t.g_power_flag ==1){ //up key
+    else if (ADD_KEY_VALUE()== KEY_DOWN && DEC_KEY_VALUE()  == KEY_UP && gpro_t.g_power_flag ==1){ //up key
 	  
 		up_cnt++;
         if(up_cnt == LONG_PRESS_TIME)
@@ -310,8 +313,9 @@ void tx_application_define(void *first_unused_memory)
                tx_event_flags_set(&key_event, KEY_UP_SHORT, TX_OR);
 
           up_cnt = 0;
+		
 	}
-	else if (DEC_KEY_VALUE()  == KEY_DOWN && gpro_t.g_power_flag ==1){ //dwon key
+	else if (DEC_KEY_VALUE()  == KEY_DOWN && ADD_KEY_VALUE()== KEY_UP && gpro_t.g_power_flag ==1){ //dwon key
 		
 		  down_cnt++;
           if(down_cnt == LONG_PRESS_TIME ){
@@ -326,17 +330,27 @@ void tx_application_define(void *first_unused_memory)
 			
 	        down_cnt_long_f =0;
 			down_cnt = 0;
+			
 	}
+	else if(DEC_KEY_VALUE()  == KEY_DOWN && gpro_t.g_power_flag ==1 && ADD_KEY_VALUE()== KEY_DOWN ){
+
+	         com_cnt++;
+			 if(com_cnt == LONG_PRESS_TIME ){
 	
-	
-	
-	
+				   tx_event_flags_set(&key_event,COM_KEY_LONG, TX_OR);
+			 }
+    }
+	else if(com_cnt > 0 && (DEC_KEY_VALUE()  == KEY_UP || ADD_KEY_VALUE()== KEY_UP)){
+
+        com_cnt = 0;
+
+	}
 	
 	
 #if DEBUG_ENABLE
 	 debug_stack_key_check();
 #endif 
-    #endif 
+    
     tx_thread_sleep(6);//10ms*6=60 
 	
     } 
@@ -350,9 +364,11 @@ void tx_application_define(void *first_unused_memory)
  */
  static void key_event_thread_entry(ULONG thread_input)
 {
-   (void)thread_input;  /* 消除未使用的参数警告 */
+
     ULONG flags;
     UINT status;
+   (void)thread_input;  /* 消除未使用的参数警告 */
+   
 	
 	while(1)
     {
@@ -371,15 +387,23 @@ void tx_application_define(void *first_unused_memory)
 		else if(flags & KEY_POWER_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){
 			    
                // 处理WiFi键
-		       SendData_Set_Command(0x05,0x01);
+               if(gpro_t.auto_lcd_backlight_flag==true && gpro_t.lcd_backlight_off_flag== true){
+		           gpro_t.gTimer_auto_backlight_counter =0;
+				   gpro_t.lcd_backlight_off_flag = false;
+			       LCD_BACK_LIGHT_ON();
+				   LED_TIME_ON();
+	           }  
+		       SendData_Set_Command(0x05,0x01);//linck 
 	           tx_thread_sleep(2);
+		       gpro_t.connect_wifi_state  = false;
              
 		} 
 	    else if(flags & KEY_MODE_SHORT &&  ptc_high_temperature_f ==0 && fan_warning_f ==0){
              //key_mode_short_handler();
               SendData_Set_Command(0x06,0x01);
 		      tx_thread_sleep(2);
-	         
+		      
+	        
 	          mode_key_short_handler(); //mode_key_handler();
 		} 
 		else if(flags & KEY_MODE_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){
@@ -402,6 +426,29 @@ void tx_application_define(void *first_unused_memory)
 		      key_dec_fun();
 		     
 		}
+		else if(flags & COM_KEY_LONG && ptc_high_temperature_f ==0 && fan_warning_f ==0){ //turn off backlight 
+
+		     SendData_Set_Command(0x06,0x01);//linck 
+	         tx_thread_sleep(2);
+             gpro_t.auto_lcd_backlight_flag = !gpro_t.auto_lcd_backlight_flag;// default lcd backlight is open  true;
+
+			 if(gpro_t.auto_lcd_backlight_flag==true){
+
+                 gpro_t.gTimer_auto_backlight_counter = 0;
+				 gpro_t.lcd_backlight_off_flag= true;
+				 LCD_BACK_LIGHT_OFF();
+			     LED_TIME_OFF();
+			      
+
+			 }
+			 else{
+			 	 gpro_t.lcd_backlight_off_flag= false;
+                 LCD_BACK_LIGHT_ON();
+			     LED_TIME_ON();
+
+			 }
+			 
+		 }
 		
 		
 		

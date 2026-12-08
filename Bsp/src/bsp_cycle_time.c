@@ -94,6 +94,7 @@ void CycleTimer_Init(void)
     cycle_timer_t.rest_duration_min = 10;
     cycle_timer_t.wr_rest_ten_minutes_flag= false;
 	gpro_t.gTimer_timer_seconds_counter =0;
+	gpro_t.gTimer_auto_backlight_counter =0;
 }
 /**
   * @brief  
@@ -130,7 +131,7 @@ void CycleTimer_Stop(Cycle_Timer_T *timer)
 void CycleTimer_Process(void)
 {
  
-    if(gpro_t.g_power_flag == false)return ;
+    if(gpro_t.g_power_flag == false || gpro_t.timer_set_success_flag == false)return ;
 	
 	 cycle_timer_t.timer_one_second_counter ++ ; // increase one sencod .
 
@@ -167,71 +168,28 @@ void CycleTimer_Process(void)
   * @param  
   * @retval 无
 **/
-void CycleTimer_Countdown_Works(Cycle_Timer_T *timer)
+void works_two_hours_handler(Cycle_Timer_T *timer)
 {
     
-   static  bool fan_target_ms = false,wk_rest_flag = false;
+   static  bool fan_target_stop = false,wk_rest_flag = false;
    static uint8_t version_send;
+   
+  if(timer->wr_rest_ten_minutes_flag == false){
 
-
-   #if 0
-
-   static uint8_t ten_minutes_flag,version_send;
-
-  
-  #if 0
-    if(gpro_t.works_dispTime_minutes > 4 && cycle_timer_t.wr_rest_ten_minutes_flag==0){
-  #else
-    if(gpro_t.gTimer_minutes_counter > 119 && cycle_timer_t.wr_rest_ten_minutes_flag==0){
-  #endif  
-      gpro_t.gTimer_minutes_counter=0;
-	  gpro_t.gTimer_timer_seconds_counter=0;
-      cycle_timer_t.wr_rest_ten_minutes_flag=1;
-	  ten_minutes_flag = 1;
-
-	   gpro_t.send_cmd_0x19_waiting_ack = 1;
-	   gpro_t.gTimer_waiting_ack = 0;
-	   SendData_Set_Command(0x19,0x01); //两个小时休息 10分钟，到了。
-	   tx_thread_sleep(3);
-	  
-
-  }
-  #if 0
-  	else if(cycle_timer_t.wr_rest_ten_minutes_flag==1 && gpro_t.works_dispTime_minutes > 2){//10
-  #else 
-	 else if(cycle_timer_t.wr_rest_ten_minutes_flag==1 && gpro_t.gTimer_minutes_counter > 10){
-
-  #endif 
-      gpro_t.gTimer_minutes_counter;
-	  gpro_t.gTimer_timer_seconds_counter=0;
-      cycle_timer_t.wr_rest_ten_minutes_flag=0;
-	  ten_minutes_flag = 2;//gpro_t.fan_run_one_minute=3;
-	  gpro_t.send_cmd_0x19_waiting_ack = 2;
-	  gpro_t.gTimer_waiting_ack = 0;
-      SendData_Set_Command(0x19,0x0); //两个小时休息10分钟，结束通知。
-	  tx_thread_sleep(2);
-	
-	    
-
-     }
-  
-     #endif 
-	if(timer->wr_rest_ten_minutes_flag == false){
-
-		if(fan_target_ms == true){
+		if(fan_target_stop == true){
 
 			gpro_t.send_cmd_0x19_waiting_ack = 2;
 			gpro_t.gTimer_waiting_ack = 0;
 			SendData_Set_Command(0x19,0x0); //两个小时休息10分钟，结束通知。
 			tx_thread_sleep(3);
-			fan_target_ms = false;
+			fan_target_stop = false;
 		}
 		wk_rest_flag = false;
 	}
 	else{
 
 	    if(timer->wr_rest_ten_minutes_flag == true){
-		     fan_target_ms = true;
+		     fan_target_stop = true;
 
 	       if(wk_rest_flag == false){
 			   gpro_t.send_cmd_0x19_waiting_ack = 1;
@@ -268,8 +226,32 @@ void CycleTimer_Countdown_Works(Cycle_Timer_T *timer)
 
 }
 
+/**
+  * @brief   显示的是工作时间，最大值99个小时
+  * @param  
+  * @retval 无
+**/
+void cycle_time_wors_huandler(void)
+{
 
+    if(gpro_t.g_power_flag == true || gpro_t.connect_wifi_state == true){
+	
+	gpro_t.gTimer_timing_seconds_counter++;
+	if(gpro_t.gTimer_timing_seconds_counter> 59){//1s *60 =60s = one minute
+			gpro_t.gTimer_timing_seconds_counter = 0;
 
+             gpro_t.disp_time_minutes++;
+	         if(gpro_t.g_power_flag == true) gpro_t.gTimer_auto_backlight_counter++;
+
+			if(gpro_t.disp_time_minutes > 59){ //one hour
+				gpro_t.disp_time_minutes =0;
+				gpro_t.disp_time_hours ++ ;
+				if(gpro_t.disp_time_hours >99)gpro_t.disp_time_hours =0;
+		    }
+
+	}
+    }
+}
 
 
 

@@ -256,7 +256,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 
 		 
 			gpro_t.connect_wifi_state = true;
-		    //LED_WIFI_ON();
+		   
 		   	gpro_t.wifi_app_timer_power_on_f =1;
     
 		   	SendWifiData_Answer_Cmd(0x21,0x01);
@@ -376,7 +376,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
       
           gpro_t.wifi_led_fast_blink_flag=1;
           SendWifiData_Answer_Cmd(0x05,0x01); //WT.EDIT 2024.12.28
-          tx_thread_sleep(1);
+          tx_thread_sleep(2);
          
       
         }
@@ -393,7 +393,7 @@ static void parse_cmd_or_data(uint8_t *pdata)
 		
 	  if(pdata[4]== 0x01){
            gpro_t.ui_time_mode = TIME_MODE_TIMER;
-	       gpro_t.key_model_short_flag  =1;
+	       gpro_t.key_mode_long_flag  = true;
 		   gpro_t.gTimer_disp_mode_switch=0;
 		  
 
@@ -460,22 +460,45 @@ static void parse_cmd_or_data(uint8_t *pdata)
         if(pdata[4] == 0x03){ //数据,has three data
 
             if(pdata[5] < 24){ //WT.EDIT 2024.11.23
-      
-		    gpro_t.connect_wifi_state = true;
-             gpro_t.works_dispTime_hours= pdata[5];// gpro_t.disp_time_hours  =  pdata[5];
-             gpro_t.works_dispTime_minutes =pdata[6];//gpro_t.disp_time_minutes = pdata[6];
+             gpro_t.display_beijing_time_flag = true;
+		     gpro_t.connect_wifi_state = true;
+             gpro_t.disp_time_hours= pdata[5];// gpro_t.disp_time_hours  =  pdata[5];
+             gpro_t.disp_time_minutes =pdata[6];//gpro_t.disp_time_minutes = pdata[6];
              gpro_t.gTimer_timing_seconds_counter =  pdata[7];//gpro_t.gTimer_timing_seconds_counter =  pdata[7];
-           }
+             
+			}
 
 
         }
      break;
 
+	 case 0x1E: //fan of speed is data 123435
+
+		if( pdata[5] < 34){
+			gpro_t.connect_wifi_state =1;
+			gpro_t.disp_wind_speed_grade = 10;
+
+
+		}
+		else if( pdata[5] < 67 &&  pdata[5] > 33){
+			gpro_t.connect_wifi_state =1;
+			gpro_t.disp_wind_speed_grade = 60;
+
+		}
+		else if( pdata[5] > 66){
+			gpro_t.connect_wifi_state =1;
+			gpro_t.disp_wind_speed_grade =100;
+		}
+
+
+
+	break;
+
 
 	 case 0x1F:
 	   if(pdata[3]==1){ // recach 2 hours 
 	     gpro_t.connect_wifi_state = true;
-		 //LED_WIFI_ON();
+		 
 	   }
 	   else if(pdata[3]==0){
          gpro_t.connect_wifi_state = false;
@@ -594,9 +617,9 @@ static void parse_cmd_or_data(uint8_t *pdata)
 
 		     if(pdata[5] < 24 && pdata[6] < 61 && pdata[7] < 61){
          
-		      gpro_t.works_dispTime_hours= pdata[5];
+		      gpro_t.disp_time_hours= pdata[5];
 			 
-			  gpro_t.works_dispTime_minutes =pdata[6];
+			  gpro_t.disp_time_minutes =pdata[6];
 			
 
 			 gpro_t.gTimer_timing_seconds_counter=pdata[7];
@@ -642,13 +665,13 @@ static void parse_recieve_copy_data(uint8_t *pddata)
     
        break;
 
-	   case 0x01:
+	   case 0x01://power on or power off
 
 	     if(pddata[4] == 0x01){ //open
 
            if(gpro_t.g_power_flag == true){
 		   		g_cmd_ctrl.state = CMD_STATE_SUCCESS;
-		   	return;
+		   	 return;
 
            }
 		   gpro_t.on_step=0;
@@ -659,7 +682,7 @@ static void parse_recieve_copy_data(uint8_t *pddata)
 		  if(gpro_t.g_power_flag == false){
 		  	 g_cmd_ctrl.state = CMD_STATE_SUCCESS;
 		  	 return;
-		  	}
+		   }
 		   gpro_t.off_step=0;
            gpro_t.g_power_flag =false;
 			 

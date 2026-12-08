@@ -25,9 +25,9 @@ extern uint8_t ptc_high_temperature_f;
 
 extern bool ptc_prohibit_off_f;
 
-extern uint8_t soft_version;
+extern bool soft_version;
 
-extern uint8_t fan_warning_f;
+extern bool fan_warning_f;
 
 #define _NO_FAN_LOAD_CURRENT       50      //0.06A*0.67*4096/3.3   
 

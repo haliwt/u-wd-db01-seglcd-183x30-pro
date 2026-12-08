@@ -9,6 +9,11 @@
 void display_timer_and_beijing_time_handler(void);
 void disp_time_colon_fun(void);
 
+void direct_temperature_compraison_handler(void);
+
+void auto_recover_lcd_backlight(void);
+
+void wake_backlight_handler(void);
 
 #endif 
 

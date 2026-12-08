@@ -68,8 +68,10 @@ typedef struct _main_ref{
 
  
  bool g_power_flag ;
+ 
  uint8_t on_step;
  uint8_t off_step;
+ 
  uint8_t set_up_temperature_value;
  uint8_t set_temperature_decade_value;
  uint8_t set_temperature_unit_value;
@@ -84,11 +86,6 @@ typedef struct _main_ref{
 
  bool wifi_app_timer_power_on_f;
  
-
-
-
-
- uint8_t works_two_minutes_value;
 
  uint8_t hours_two_decade_bit    ;
  uint8_t hours_two_unit_bit  ;
@@ -106,7 +103,7 @@ typedef struct _main_ref{
  
  uint8_t  ui_time_mode;
 
- bool timer_one_minute_flag;
+
  bool connecting_wifi_flag;
  bool two_hours_stop_flag ;//two_hours_stop_flag
  uint8_t send_cmd_0x19_waiting_ack ;
@@ -114,23 +111,26 @@ typedef struct _main_ref{
  bool add_dec_key_be_pressed;
 	  
 
- 
+ bool key_adj_mode;
  uint8_t first_set_ptc_on;
  uint8_t  first_ptc_on;
  uint8_t  set_timer_first_smg_blink_flag;
-// uint8_t timer_dispTime_hours;
-// uint8_t timer_dispTime_minutes;
- 
+ uint8_t timer_dispTime_hours;
+ uint8_t timer_dispTime_minutes;
 
- bool key_adj_mode;
+ //lcd backlight ref
+ bool   lcd_backlight_off_flag;
+ bool   auto_lcd_backlight_flag;
+
+ //wifi ref
+ bool display_beijing_time_flag;
+
+
  uint8_t dht11_temperature_value;
  uint8_t dht11_humidity_value;
 
  bool wifi_led_fast_blink_flag;
- 
-
- 
- bool key_model_short_flag ;
+ bool key_mode_long_flag ;
 
  //wifi
  bool wifi_led_fast_blink; 
@@ -148,15 +148,8 @@ typedef struct _main_ref{
 
 
  volatile uint8_t time_10ms_f;
- volatile uint8_t time_20ms_f;
- volatile uint8_t time_50ms_f;
 
- //volatile uint8_t time_200ms_f;
  volatile uint8_t time_100ms_fast_led_f;
-
- volatile uint8_t works_dispTime_hours;
-  volatile int8_t works_dispTime_minutes;
-
 
   volatile uint8_t  gTimer_key_temp_timing  ;
   volatile uint8_t  gTimer_key_timing ;
@@ -169,9 +162,15 @@ typedef struct _main_ref{
   volatile uint8_t  gTimer_waiting_ack ;
   volatile uint8_t gTimer_seconds_counter;
   volatile uint8_t gTimer_disp_time_seconds;
-
-
-
+  volatile uint8_t gTimer_wifi_10ms;
+  volatile uint8_t gTimer_fan_10ms;
+  volatile uint8_t gTimer_switch_timer;
+  	
+  volatile uint8_t  gTimer_leaf_counter;
+  volatile uint8_t  gTimer_colon_counter;
+  volatile uint8_t  gTimer_leaf_fast_counter;
+  volatile uint8_t  gTimer_leaf_slow_counter;
+  volatile uint8_t  gTimer_auto_backlight_counter;
 
 
 

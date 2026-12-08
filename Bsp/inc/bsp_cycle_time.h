@@ -79,8 +79,10 @@ void CycleTimer_Process(void);
   */
 //void CycleTimer_GetRemainingMs(Cycle_Timer_T *timer);
 
-void CycleTimer_Countdown_Works(Cycle_Timer_T *timer);
+void works_two_hours_handler(Cycle_Timer_T *timer);
 
+
+void cycle_time_wors_huandler(void);
 
 
 

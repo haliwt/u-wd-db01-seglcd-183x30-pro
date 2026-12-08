@@ -86,9 +86,9 @@ void disp_fan_speed_and_time_handler(void)
      if (fan_warning_f == 1 || ptc_high_temperature_f == 1) return ;
 
 	 
-     if(lcd_t.gTimer_leaf_counter > LEAF_TOGGLE_THRESHOLD){ //10ms *3 
+     if(gpro_t.gTimer_leaf_counter > LEAF_TOGGLE_THRESHOLD){ //10ms *3 
 	              
-	       lcd_t.gTimer_leaf_counter = 0;
+	       gpro_t.gTimer_leaf_counter = 0;
 	       gpro_t.disp_fan_switch_flag = gpro_t.disp_fan_switch_flag ^1;
 	         
 

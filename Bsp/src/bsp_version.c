@@ -71,7 +71,7 @@ void App_PrintVersion(void)
    // UART_SendString(tx_buf);
    send_usart1_data(tx_buf,6);
    #else 
-    outputBuf[0] = 0xA5;          // 帧头
+    outputBuf[0] = 0xA5;          // 帧头--display board 
     outputBuf[1] = 0x01;          // 设备号 (与你原代码保持一致)
     outputBuf[2] = 0xF1;          // 命令码: 读取版本号 
     outputBuf[3] = 0x0F;          // 数据标识: 0x0F 表示返回数据

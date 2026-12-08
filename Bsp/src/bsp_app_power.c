@@ -2,13 +2,15 @@
 
 static void handle_works_time_mode(void);
 static void handle_timer_time_mode(void);
-static void disp_set_timer_timing_value_fun(void) ;
+static void disp_set_timer_time_handler(void) ;
 static void handle_fan_warning_mode(void);
 static void handle_ptc_warning_mode(void);
 static void power_on_init_disp_time_numbers(void);
 static void works_timer_disp_numaber(void);
 static void counter_time_timing_fun(void);
 static void disp_timer_countdown(void);
+static void fan_disp_speed_leaf(uint8_t disp);
+static void disp_fan_speed_level(void);
 
 
 /**************************************************************************************
@@ -25,7 +27,7 @@ void display_timer_and_beijing_time_handler(void)
 	switch(gpro_t.ui_time_mode) {
 		case TIME_MODE_NORMAL:		handle_works_time_mode(); break;
 		case TIME_MODE_TIMER:		handle_timer_time_mode(); break;
-		case SETUP_TIMER:			disp_set_timer_timing_value_fun() ; break;
+		case SETUP_TIMER:			disp_set_timer_time_handler() ; break;
 		case FAN_WARNING:			handle_fan_warning_mode(); break;
 		case PTC_WARNING:			handle_ptc_warning_mode(); break;
 	}
@@ -53,8 +55,8 @@ static void handle_works_time_mode(void)
 */
 static void handle_timer_time_mode(void)
 {
-    #if 0    
-     if(gpro_t.gTimer_again_switch_works > 3 && gpro_t.timer_set_success_flag== false){
+      
+     if(gpro_t.gTimer_switch_timer > 3 && gpro_t.timer_set_success_flag== false){
 
             gpro_t.ui_time_mode = TIME_MODE_NORMAL ;
 			gpro_t.key_adj_mode = TIME_MODE_NORMAL;  //2026-12-07
@@ -64,9 +66,9 @@ static void handle_timer_time_mode(void)
 	        power_on_init_disp_time_numbers();
 		}
 
-      #endif
+     
 
-	   if(gpro_t.key_model_short_flag==true) return;
+	   if(gpro_t.key_mode_long_flag==true) return;
 	 
        disp_timer_countdown();
        counter_time_timing_fun(); 
@@ -156,7 +158,7 @@ static void counter_time_timing_fun(void)
 		}
 
 		}
-      if(lcd_t.display_beijing_time_flag == 0){
+      if(gpro_t.display_beijing_time_flag == 0){
 	     // sendCmdNote_to_threeData(0x6C, gpro_t.dispTime_hours, gpro_t.dispTime_minutes,gpro_t.gTimer_disp_time_seconds);
 	      //tx_thread_sleep(2);
 	  }
@@ -173,30 +175,29 @@ static void counter_time_timing_fun(void)
 * @param
 * @return
 */
-
-static void disp_set_timer_timing_value_fun(void) 
+static void disp_set_timer_time_handler(void) 
 {
-    static uint8_t tim_bit_1_hours, tim_bit_2_hours,tim_bit_1_minutes,tim_bit_2_minutes;
+   // static uint8_t tim_bit_1_hours, tim_bit_2_hours,tim_bit_1_minutes,tim_bit_2_minutes;
 
-    uint8_t mask;
+   // uint8_t mask;
 
 
     if(gpro_t.gTimer_key_timing < 4) {
-        tim_bit_2_hours = gpro_t.timer_time_hours / 10;//gpro_t.timer_time_hours / 10;
-        tim_bit_1_hours = gpro_t.timer_time_hours %10; //gpro_t.timer_time_hours % 10;
+        //tim_bit_2_hours = gpro_t.timer_time_hours / 10;//gpro_t.timer_time_hours / 10;
+        //tim_bit_1_hours = gpro_t.timer_time_hours %10; //gpro_t.timer_time_hours % 10;
 
-		tim_bit_2_minutes = gpro_t.timer_time_minutes /10;//gpro_t.timer_time_minutes /10;
-        tim_bit_1_minutes = gpro_t.timer_time_minutes %10 ;//gpro_t.timer_time_minutes % 10;
+		//tim_bit_2_minutes = gpro_t.timer_time_minutes /10;//gpro_t.timer_time_minutes /10;
+       // tim_bit_1_minutes = gpro_t.timer_time_minutes %10 ;//gpro_t.timer_time_minutes % 10;
 
-        lcd_t.number5_low =  tim_bit_2_hours;
-		lcd_t.number5_high = tim_bit_2_hours;
-        lcd_t.number6_low =  tim_bit_1_hours;
-		lcd_t.number6_high = tim_bit_1_hours;
+        lcd_t.number5_low =  gpro_t.timer_time_hours / 10;//tim_bit_2_hours;
+		lcd_t.number5_high = gpro_t.timer_time_hours / 10;//tim_bit_2_hours;
+        lcd_t.number6_low =  gpro_t.timer_time_hours %10;//tim_bit_1_hours;
+		lcd_t.number6_high = gpro_t.timer_time_hours %10;//tim_bit_1_hours;
 		
-        lcd_t.number7_low = tim_bit_2_minutes ;
-		lcd_t.number7_high = tim_bit_2_minutes;
-        lcd_t.number8_low = tim_bit_1_minutes ;
-		lcd_t.number8_high= tim_bit_1_minutes;
+        lcd_t.number7_low = gpro_t.timer_time_minutes /10;//tim_bit_2_minutes ;
+		lcd_t.number7_high = gpro_t.timer_time_minutes /10;//tim_bit_2_minutes;
+        lcd_t.number8_low = gpro_t.timer_time_minutes %10 ;//tim_bit_1_minutes ;
+		lcd_t.number8_high= gpro_t.timer_time_minutes %10 ;//tim_bit_1_minutes;
 
         //mask = blink_on ? 0xFF : 0x0F; // 闪烁掩码
         //display_digits(mask, 1);
@@ -205,25 +206,25 @@ static void disp_set_timer_timing_value_fun(void)
     } 
 	else{
         gpro_t.key_adj_mode = false; //key mode is adj temperature value .2026-12-07
-        gpro_t.key_model_short_flag = false;
+        gpro_t.key_mode_long_flag = false;
         gpro_t.gTimer_seconds_counter = 0;
 
-        if (gpro_t.timer_time_hours != 0 && gpro_t.add_dec_key_be_pressed == 1){
+        if (gpro_t.timer_time_hours != 0 && gpro_t.add_dec_key_be_pressed == true){
             gpro_t.timer_set_success_flag = true;
             gpro_t.ui_time_mode = TIME_MODE_TIMER ;//timer_time;
             gpro_t.g_ai_flag = false;
-			gpro_t.add_dec_key_be_pressed++;
+			gpro_t.add_dec_key_be_pressed = false;
 			SendWifiData_To_Data(0x2B,gpro_t.timer_time_hours); // 设置定时时间的，时间小时
             tx_thread_sleep(2);
             
 
         }
-		else if(gpro_t.timer_time_hours == 0 && gpro_t.add_dec_key_be_pressed == 1){
+		else if(gpro_t.timer_time_hours == 0 && gpro_t.add_dec_key_be_pressed == true){
             gpro_t.timer_set_success_flag = false;
             gpro_t.ui_time_mode = TIME_MODE_NORMAL;//TIME_MODE_NORMAL;
 	        gpro_t.timer_time_minutes =0;
             gpro_t.g_ai_flag = true;
-		    gpro_t.add_dec_key_be_pressed++;
+		    gpro_t.add_dec_key_be_pressed = false;
 			SendWifiData_To_Data(0x2B,0);
             tx_thread_sleep(2);
 
@@ -237,7 +238,7 @@ static void disp_set_timer_timing_value_fun(void)
 			
         }
 		else if( gpro_t.timer_set_success_flag == true){
-			 gpro_t.g_ai_flag = 0;
+			 gpro_t.g_ai_flag = false;
              gpro_t.ui_time_mode = TIME_MODE_TIMER;
 
 		}
@@ -270,16 +271,13 @@ static void handle_fan_warning_mode(void)
 * @param
 * @return
 */
-
 static void handle_ptc_warning_mode(void)
 {
 
     
          if(fan_warning_f == 1){
 
-               
-
-               gpro_t.ui_time_mode =FAN_WARNING;
+            gpro_t.ui_time_mode =FAN_WARNING;
 
             
          }
@@ -309,7 +307,69 @@ static void power_on_init_disp_time_numbers(void)
 
 }
 
+/******************************************************************************
+	*
+	*Function Name:static 
+	*Function: 
+	*Input Ref:NO
+	*Return Ref:NO
+	*
+******************************************************************************/
+static void fan_disp_speed_leaf(uint8_t disp)
+{
 
+    if(disp==0){
+
+      TM1723_Write_Display_Data(0xCC,T14_NO+lcdNumber7_Low[lcd_t.number7_low]+lcdNumber8_High[lcd_t.number8_high]);//display "7,8'
+      disp_fan_speed_level();
+      TM1723_Write_Display_Data(0xCF,((T11+T16)& 0x05));//
+
+    }
+    else{
+
+       TM1723_Write_Display_Data(0xCC,T14+lcdNumber7_Low[lcd_t.number7_low]+lcdNumber8_High[lcd_t.number8_high]);//display "t,c
+       donot_disp_T13_icon_fan_speed_level();
+       TM1723_Write_Display_Data(0xCF,((T16+T12+T10)&0x0B));//
+
+    }
+
+
+
+}
+/******************************************************************************
+	*
+	*Function Name:static void disp_fan_speed_level(void)
+	*Function: 
+	*Input Ref: NO
+	*Return Ref: NO
+	*
+******************************************************************************/
+static void disp_fan_speed_level(void)
+{
+
+     if(gpro_t.disp_wind_speed_grade >66){
+	 	TM1723_Write_Display_Data(0xCE,(T13+lcdNumber8_Low[lcd_t.number8_low]+ WIND_SPEED_FULL) & 0xff);
+	  }
+	  else if(gpro_t.connect_wifi_state ==1){ //WT.EDIT 2025.04.16 logic is not rigorous.
+		  if(gpro_t.disp_wind_speed_grade >33 && gpro_t.disp_wind_speed_grade <67){
+		     TM1723_Write_Display_Data(0xCE,(T13+lcdNumber8_Low[lcd_t.number8_low]+WIND_SPEED_TWO) & 0xff);
+
+		  }
+		  else if(gpro_t.disp_wind_speed_grade <34){
+			 TM1723_Write_Display_Data(0xCE,(T13+lcdNumber8_Low[lcd_t.number8_low]+WIND_SPEED_ONE) & 0xff);
+		  }
+	  }
+
+}
+
+/******************************************************************************
+	*
+	*Function Name:static void power_on_init_disp_time_numbers(void)
+	*Function: 显示时间的4位数字-小时:分钟
+	*Input Ref:NO
+	*Return Ref:NO
+	*
+******************************************************************************/
 static void works_timer_disp_numaber(void)
 {
 
@@ -400,4 +460,84 @@ void disp_time_colon_fun(void)
             	
 }
 
+/****************************************************************
+	*
+	*Function Name :void direct_temperature_comparison_handler(void)
+	*Function : 
+	*Input Parameters :NO
+	*Retrurn Parameter :NO
+	*
+*****************************************************************/
+void direct_temperature_compraison_handler(void)
+{
+	if(gpro_t.set_up_temperature_value > gpro_t.dht11_temperature_value){
+ 
+	   gpro_t.g_dry_flag = true; //gpro_t.gPtc=1;
+	   ptc_prohibit_off_f = false;
+	
+	   SendData_Set_Command(0x23,1);
+	   tx_thread_sleep(2);
+	
 
+	}
+	else{
+
+		gpro_t.g_dry_flag =false;//gpro_t.gPtc =0 ;//gctl_t.g_dry_flag =0;
+
+
+	    SendData_Set_Command(0x23,0);
+	    tx_thread_sleep(2);
+
+		
+	}
+
+}
+
+/****************************************************************
+	*
+	*Function Name :
+	*Function : 
+	*Input Parameters :NO
+	*Retrurn Parameter :NO
+	*
+*****************************************************************/
+void auto_recover_lcd_backlight(void)
+{
+       if(gpro_t.auto_lcd_backlight_flag == true){
+
+	        if(gpro_t.gTimer_auto_backlight_counter > 9){
+				   gpro_t.gTimer_auto_backlight_counter =0;
+                   LCD_BACK_LIGHT_OFF();
+				   LED_TIME_OFF();
+                     
+			}
+            
+	   }
+	   else{
+	         LCD_BACK_LIGHT_ON();
+			 LED_TIME_ON();
+
+      }
+
+}
+/****************************************************************
+	*
+	*Function Name :
+	*Function : 
+	*Input Parameters :NO
+	*Retrurn Parameter :NO
+	*
+*****************************************************************/
+void wake_backlight_handler(void)
+{
+if(gpro_t.auto_lcd_backlight_flag==true && gpro_t.lcd_backlight_off_flag== true){
+           gpro_t.gTimer_auto_backlight_counter =0;
+		   gpro_t.lcd_backlight_off_flag = false;
+	       LCD_BACK_LIGHT_ON();
+		   LED_TIME_ON();
+		   //SendData_Set_Command(0x06,0x01);//buzzer sound .
+	       //tx_thread_sleep(2);
+           return ;
+  }
+
+}
