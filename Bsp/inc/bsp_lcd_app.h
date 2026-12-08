@@ -28,6 +28,9 @@ void dsiplay_numbers_one_to_four_fun(void);
 
 void display_not_ai_timer_mode(void);
 
+void donot_disp_T13_icon_fan_speed_level(void);
+
+
 
 
 #endif 

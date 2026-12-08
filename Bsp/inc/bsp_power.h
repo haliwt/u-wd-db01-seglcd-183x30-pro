@@ -19,13 +19,14 @@ extern "C" {
 #include "ys32t031.h"
 #include "system_ys32t031.h"  
 #include <stdint.h> 
+#include <stdbool.h>
 
 
-extern uint8_t ptc_high_temperature_f;
+extern bool ptc_high_temperature_f;
 
 extern bool ptc_prohibit_off_f;
 
-extern bool soft_version;
+extern uint8_t soft_version;
 
 extern bool fan_warning_f;
 
@@ -55,7 +56,7 @@ void Clear_Ram(void);
 
 void Countdown_timer_Handler(void);
 
-void works_two_hours_handler(void);
+
 
 void beep_power_sound(void);
 

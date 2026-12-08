@@ -4,12 +4,12 @@
 
 
 
-static void donot_disp_T13_icon_fan_speed_level(void);
+
 
 //static void disp_fan_ptc_warning_time_colon_fun(void);
 
-static void works_timer_disp_numaber(void);
-static void display_temperture_humidity_value(void);
+//static void works_timer_disp_numaber(void);
+//static void display_temperture_humidity_value(void);
 
 
 
@@ -29,13 +29,14 @@ uint8_t display_wifi_icon_flag ;
  	* Input Ref:NO
  	* Return Ref:NO
  	* 
-*************************************************************************/ 
+*************************************************************************/
+#if 0
 static inline void set_wifi_icon(uint8_t symbol, uint8_t flag, uint8_t wifi_num_val)
 {
     TM1723_Write_Display_Data(0xC5, (symbol + wifi_num_val) & 0xff);
     display_wifi_icon_flag = flag;
 }
-
+#endif 
 void wifi_icon_no_wifi_handler(void)
 {
    // uint8_t wifi_num_val = lcdNumber3_Low[lcd_t.number3_low] + lcdNumber4_High[lcd_t.number4_high];
@@ -71,6 +72,7 @@ void wifi_icon_no_wifi_handler(void)
 *   @param
 *   @return 
 */
+#if 0
 static void display_lowbit_lunmber4_reg0xc9_handler(void)
 {
     if(gpro_t.ui_time_mode != SETUP_TIMER){
@@ -79,7 +81,7 @@ static void display_lowbit_lunmber4_reg0xc9_handler(void)
 
    }
 }
-
+#endif 
 /**
 *	@brief 
 *   @note
@@ -348,6 +350,7 @@ void dsiplay_numbers_one_to_four_fun(void)
 *   @param
 *   @return 
 */
+#if 0
 static void works_timer_disp_numaber(void)
 {     
     
@@ -400,7 +403,7 @@ static void works_timer_disp_numaber(void)
      }
 
 }
-
+#endif 
 /**********************************************************************************************************
 *
 *	Function Name: void power_off_disp_fan_run_handler(void)
@@ -600,7 +603,7 @@ void display_not_ai_timer_mode(void)
 
 
     break;
-
+ }
 }
 
 /**
@@ -610,7 +613,7 @@ void display_not_ai_timer_mode(void)
 *@param
 *@return 
 **/
-static void donot_disp_T13_icon_fan_speed_level(void)
+void donot_disp_T13_icon_fan_speed_level(void)
 {
 	if(gpro_t.disp_wind_speed_grade >66){
 		TM1723_Write_Display_Data(0xCE,(lcdNumber8_Low[lcd_t.number8_low]+ WIND_SPEED_FULL) & 0xff);
@@ -623,8 +626,8 @@ static void donot_disp_T13_icon_fan_speed_level(void)
 		else if(gpro_t.disp_wind_speed_grade <34){
 			TM1723_Write_Display_Data(0xCE,(lcdNumber8_Low[lcd_t.number8_low]+WIND_SPEED_ONE) & 0xff);
 			}
-		}
 	}
-
 }
+
+
 

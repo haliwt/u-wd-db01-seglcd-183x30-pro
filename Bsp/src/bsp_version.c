@@ -4,7 +4,7 @@
 
 /* 外部串口发送函数声明（请替换为你实际的串口发送接口） */
 extern void UART_SendString(const char *str);
-
+#if 0
 /* 将版本信息固化在 Flash 中 */
 static const fw_version_t g_fw_info = {
     .device_name = DEVICE_NAME,
@@ -14,10 +14,11 @@ static const fw_version_t g_fw_info = {
     .build_date  = __DATE__,  /* 编译器自动生成，如 "Dec  7 2026" */
     .build_time  = __TIME__   /* 编译器自动生成，如 "08:57:00" */
 };
-
+#endif 
 /**
  * @brief  从编译器内置 __DATE__ ("Mmm dd yyyy") 解析出 年(后两位)、月、日
  */
+ #if 0
 static void Get_CompileDate(uint8_t *year, uint8_t *month, uint8_t *day)
 {
     const char *date_str = __DATE__;
@@ -45,15 +46,15 @@ static void Get_CompileDate(uint8_t *year, uint8_t *month, uint8_t *day)
     *year = (date_str[9] - '0') * 10 + (date_str[10] - '0');
 }
 
-
+#endif 
 /**
  * @brief  格式化并输出版本信息到串口
  */
 void App_PrintVersion(void)
 {
 
-   uint8_t outputBuf[10];
-   uint8_t year, month, day;
+   uint8_t outputBuf[15];
+  // uint8_t year, month, day;
 
    #if 0
 	char tx_buf[128];

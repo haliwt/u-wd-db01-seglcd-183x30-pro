@@ -80,7 +80,7 @@ typedef struct _main_ref{
  bool direct_compare_temp_flag ;
 
  int8_t timer_time_minutes;
- uint8_t timer_time_hours ;
+ int8_t timer_time_hours ;
  uint8_t disp_time_hours;
  uint8_t disp_time_minutes;
 
@@ -157,7 +157,7 @@ typedef struct _main_ref{
   volatile uint8_t  gTimer_wifi_connect_counter;
   volatile uint8_t  gTimer_timer_seconds_counter;
   volatile uint8_t  gTimer_timing_seconds_counter;
-  volatile uint8_t  gTimer_time_colon ;
+
   
   volatile uint8_t  gTimer_waiting_ack ;
   volatile uint8_t gTimer_seconds_counter;

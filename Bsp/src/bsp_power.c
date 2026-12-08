@@ -99,25 +99,14 @@ uint8_t  soft_version ;
 void power_run_handler(void)
 {
    
-     switch(gpro_t.g_power_flag){
-
-	 case 1://power on
-	 	  
-          
+     if(gpro_t.g_power_flag == true){
+	 	
            power_on_handler();
 		   disp_time_colon_fun();
 	       wifi_icon_blink_faster_handler();
-
-
-       
-	 break;
-	 
-	 case 0: //power off
-          
-         power_off_handler();
-
-     break;
-
+     }
+	  else{
+          power_off_handler();
      }
 }
 
@@ -616,8 +605,8 @@ static void power_off_handler(void)
 	  }
 
 
-	   if(gpro_t.gTimer_time_colon > 2){ //new version 
-			 	 gpro_t.gTimer_time_colon =0;
+	   if( gpro_t.gTimer_key_temp_timing> 2){ //new version 
+			 	  gpro_t.gTimer_key_temp_timing=0;
 				 SendData_Set_Command(0xF0,0x02);//software version is "2",of couse is outside has display board
 				 tx_thread_sleep(2);
 

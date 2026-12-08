@@ -6,7 +6,7 @@ static void disp_set_timer_time_handler(void) ;
 static void handle_fan_warning_mode(void);
 static void handle_ptc_warning_mode(void);
 static void power_on_init_disp_time_numbers(void);
-static void works_timer_disp_numaber(void);
+//static void works_timer_disp_numaber(void);
 static void counter_time_timing_fun(void);
 static void disp_timer_countdown(void);
 static void fan_disp_speed_leaf(uint8_t disp);
@@ -370,6 +370,7 @@ static void disp_fan_speed_level(void)
 	*Return Ref:NO
 	*
 ******************************************************************************/
+#if 0
 static void works_timer_disp_numaber(void)
 {
 
@@ -418,7 +419,7 @@ static void works_timer_disp_numaber(void)
      }
 
 }
-
+#endif 
 
 /**
 * @brief 
@@ -430,8 +431,8 @@ void disp_time_colon_fun(void)
 {
      static uint8_t colon_flag;
 	 /* 冒号闪烁计数器（与上面独立，保持原行为） */
-    if (lcd_t.gTimer_colon_counter > 0) {
-        lcd_t.gTimer_colon_counter = 0;
+    if (gpro_t.gTimer_colon_counter > 0) {
+        gpro_t.gTimer_colon_counter = 0;
 		
 		colon_flag = colon_flag ^ 0x01;
    
